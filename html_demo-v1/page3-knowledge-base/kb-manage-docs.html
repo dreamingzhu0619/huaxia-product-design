@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理文档 — 标书素材库</title>
+<link rel="stylesheet" href="../shared/styles.css">
+<style>body{background:#fff;padding:24px;height:auto;overflow:auto;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+h2{font-size:18px;margin-bottom:16px;color:#1a1a2e}
+.btn{display:inline-flex;align-items:center;height:32px;padding:0 14px;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn-primary{background:#1a56db;color:#fff}
+.btn-primary:hover{background:#1e40af}
+.btn-danger{background:#fff;color:#ef4444;border:1px solid #fca5a5}
+.btn-danger:hover{background:#fef2f2}
+.btn-default{background:#fff;color:#374151;border:1px solid #d1d5db}
+.btn-default:hover{background:#f9fafb}
+.btn-sm{height:28px;padding:0 10px;font-size:12px}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid #e5e7eb;font-size:13px}
+th{background:#f9fafb;font-weight:600;color:#374151}
+tr:hover td{background:#fafbfc}
+.tag{display:inline-flex;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.tag-blue{background:#eff6ff;color:#1a56db}
+.footer{text-align:right;margin-top:24px;border-top:1px solid #e5e7eb;padding-top:16px}
+.toast{position:fixed;top:20px;right:20px;background:#059669;color:#fff;padding:10px 20px;border-radius:6px;font-size:13px;z-index:2000;animation:in .3s ease,out .3s 1.7s ease forwards}
+@keyframes in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes out{from{opacity:1}to{opacity:0}}
+</style>
+</head>
+<body>
+
+<h2>管理文档 — 标书素材库</h2>
+
+<button class="btn btn-primary btn-sm" onclick="addDoc()">+ 上传文档</button>
+
+<table>
+  <thead>
+    <tr><th>文档名称</th><th>类型</th><th>大小</th><th>上传时间</th><th>操作</th></tr>
+  </thead>
+  <tbody id="tableBody">
+    <tr><td>标书模板-信息技术类.docx</td><td><span class="tag tag-blue">DOCX</span></td><td>2.3MB</td><td>2026-05-10</td><td><button class="btn btn-danger btn-sm" onclick="del(this)">删除</button></td></tr>
+    <tr><td>标书参考案例-金融行业.pdf</td><td><span class="tag tag-blue">PDF</span></td><td>5.1MB</td><td>2026-05-11</td><td><button class="btn btn-danger btn-sm" onclick="del(this)">删除</button></td></tr>
+    <tr><td>商务条款模板库.xlsx</td><td><span class="tag tag-blue">XLSX</span></td><td>1.2MB</td><td>2026-05-12</td><td><button class="btn btn-danger btn-sm" onclick="del(this)">删除</button></td></tr>
+    <tr><td>技术方案模板V2.docx</td><td><span class="tag tag-blue">DOCX</span></td><td>3.4MB</td><td>2026-05-15</td><td><button class="btn btn-danger btn-sm" onclick="del(this)">删除</button></td></tr>
+    <tr><td>项目实施方案-金融版.docx</td><td><span class="tag tag-blue">DOCX</span></td><td>4.2MB</td><td>2026-05-20</td><td><button class="btn btn-danger btn-sm" onclick="del(this)">删除</button></td></tr>
+  </tbody>
+</table>
+
+<div class="footer">
+  <button class="btn btn-default" onclick="window.close()">关闭</button>
+</div>
+
+<script>
+function del(btn){
+  if(!confirm('确认删除此文档？'))return;
+  btn.closest('tr').remove();
+  toast('文档已删除')
+}
+function addDoc(){
+  var tbody=document.getElementById('tableBody');
+  var n=tbody.querySelectorAll('tr').length+1;
+  var today=new Date().toISOString().slice(0,10);
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td>新上传文档_'+n+'.pdf</td><td><span class="tag tag-blue">PDF</span></td><td>1.5MB</td><td>'+today+'</td><td><button class="btn btn-danger btn-sm" onclick="del(this)">删除</button></td>';
+  tbody.appendChild(tr);
+  toast('文档上传成功')
+}
+function toast(msg){
+  var t=document.createElement('div');
+  t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(function(){t.remove()},2000)
+}
+</script>
+</body>
+</html>

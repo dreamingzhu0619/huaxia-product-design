@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIGC 创作中心 — 历史记录</title>
+<link rel="stylesheet" href="../shared/styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-logo">AIGC 创作中心</div>
+    <div class="header-right">
+      <span class="header-dept">华夏财富</span>
+      <div class="header-avatar" title="用户">张</div>
+    </div>
+  </header>
+
+  <div class="body">
+    <nav class="sidebar">
+      <div class="sidebar-section">功能</div>
+      <a class="sidebar-item" href="../page1-workbench/index.html"><span class="dot"></span> 创作</a>
+      <a class="sidebar-item" href="../page2-skill-management/index.html"><span class="dot"></span> Skill</a>
+      <a class="sidebar-item" href="../page3-knowledge-base/index.html"><span class="dot"></span> 知识库</a>
+      <a class="sidebar-item" href="../page4-permission/index.html"><span class="dot"></span> 权限</a>
+      <a class="sidebar-item active" href="../page5-history/index.html"><span class="dot"></span> 历史</a>
+      <a class="sidebar-item" href="../page6-user-management/index.html"><span class="dot"></span> 用户</a>
+    </nav>
+
+    <main class="main">
+      <div class="page-header">
+        <h2>我的生成历史</h2>
+        <div class="page-actions">
+          <select id="filterSkill" style="height:34px;padding:0 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;" onchange="filterHistory()">
+            <option>全部 Skill</option>
+            <option>营销文案生成 V2</option>
+            <option>标书生成 V1</option>
+            <option>投教文章 V1</option>
+          </select>
+          <input type="text" placeholder="搜索历史..." id="historySearch" style="width:200px;height:34px;padding:0 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;outline:none;"
+            oninput="filterHistory()">
+        </div>
+      </div>
+
+      <div class="history-list" id="historyList">
+        <!-- History items rendered by JS -->
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ===== Modal: 查看详情 ===== -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3>生成详情</h3>
+      <button class="modal-close" onclick="closeDetailModal()">✕</button>
+    </div>
+    <div class="modal-body" id="detailContent">
+      <!-- Populated by JS -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="copyDetail()">复制</button>
+      <button class="btn btn-default" onclick="exportDetail('word')">导出 Word</button>
+      <button class="btn btn-default" onclick="exportDetail('pdf')">导出 PDF</button>
+      <button class="btn btn-default" onclick="closeDetailModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Data =====
+var histories = [
+  {
+    id: 1,
+    time: '2026-06-30 14:25',
+    kb: '营销素材库',
+    skill: '营销文案生成',
+    skillVer: 2,
+    score: 92,
+    threshold: 90,
+    passed: true,
+    keyword: '沪深300 营销',
+    preview: '华夏沪深300ETF：稳健之选 — 在当前震荡市中，沪深300ETF凭借其广泛的行业覆盖和低波动特性...',
+    fullContent: '<h2>华夏沪深300ETF：稳健之选</h2><p>源: 华夏沪深300ETF产品手册_v3.pdf</p><p>在当前震荡市中，沪深300ETF凭借其广泛的行业覆盖和低波动特性，成为投资者稳健资产配置的重要选择。</p><p>该产品紧密跟踪沪深300指数，涵盖消费、金融、科技等核心赛道，兼具成长性与防御性。</p><p style="color:#ef4444;">⚠ 风险提示：基金有风险，投资需谨慎。</p>',
+    batches: [{ keyword: '沪深300 营销', docs: ['华夏沪深300ETF产品手册_v3.pdf', '2025Q1市场分析报告.docx'] }, { keyword: '合规 风险', docs: ['营销合规审查要点.pdf'] }]
+  },
+  {
+    id: 2,
+    time: '2026-06-29 10:12',
+    kb: '标书素材库',
+    skill: '标书生成',
+    skillVer: 1,
+    score: 95,
+    threshold: 90,
+    passed: true,
+    keyword: '信息技术 标书',
+    preview: '信息技术服务项目投标书 — 项目概述与公司资质介绍...',
+    fullContent: '<h2>信息技术服务项目投标书</h2><p>源: 标书模板-信息技术类.docx</p><p>基于标书素材库中的模板，自动生成了完整的技术投标书框架...</p>',
+    batches: [{ keyword: '信息技术 标书', docs: ['标书模板-信息技术类.docx', '技术方案模板V2.docx'] }]
+  },
+  {
+    id: 3,
+    time: '2026-06-28 16:45',
+    kb: '营销素材库',
+    skill: '营销文案生成',
+    skillVer: 2,
+    score: 82,
+    threshold: 90,
+    passed: false,
+    keyword: '新基金 发行',
+    preview: '华夏科技创新混合基金即将发行 — 聚焦硬科技赛道...',
+    fullContent: '<h2>华夏科技创新混合基金即将发行</h2><p>源: 2025Q1市场分析报告.docx</p><p>聚焦半导体、AI、生物医药等硬科技赛道...</p>',
+    batches: [{ keyword: '新基金 发行', docs: ['2025Q1市场分析报告.docx'] }]
+  }
+];
+
+function renderList(filterSkillVal, searchVal) {
+  filterSkillVal = filterSkillVal || '全部 Skill';
+  searchVal = searchVal || '';
+
+  var filtered = histories.filter(function(h) {
+    var skMatch = filterSkillVal === '全部 Skill' || h.skill === filterSkillVal || (h.skill + ' V' + h.skillVer) === filterSkillVal;
+    var kwMatch = !searchVal || h.preview.toLowerCase().includes(searchVal.toLowerCase()) || h.keyword.toLowerCase().includes(searchVal.toLowerCase());
+    return skMatch && kwMatch;
+  });
+
+  var html = '';
+  filtered.forEach(function(h) {
+    var scoreClass = h.passed ? 'tag tag-green' : 'tag tag-red';
+    var statusIcon = h.passed ? '✅' : '⚠️';
+    html += '<div class="history-item" data-skill="' + h.skill + '" data-keyword="' + h.keyword + '">' +
+      '<div class="time">🕐 ' + h.time + '</div>' +
+      '<div class="meta">' +
+        '<span>知识库：' + h.kb + '</span>' +
+        '<span>Skill：' + h.skill + ' <span class="tag tag-green" style="font-size:10px;">V' + h.skillVer + '</span></span>' +
+        '<span>关键词：' + h.keyword + '</span>' +
+        '<span>AI评分：<span class="' + scoreClass + '">' + h.score + ' / ' + h.threshold + ' ' + statusIcon + '</span></span>' +
+      '</div>' +
+      '<div class="preview">' + h.preview.substring(0, 80) + '...</div>' +
+      '<div class="actions">' +
+        '<button class="btn btn-sm btn-default" onclick="viewDetail(' + h.id + ')">查看详情</button>' +
+        '<button class="btn btn-sm btn-primary" onclick="reuseGeneration(' + h.id + ')">复用生成</button>' +
+      '</div>' +
+    '</div>';
+  });
+  document.getElementById('historyList').innerHTML = html || '<div class="empty-state">暂无生成历史</div>';
+}
+
+function filterHistory() {
+  var skillVal = document.getElementById('filterSkill').value;
+  var searchVal = document.getElementById('historySearch').value;
+  renderList(skillVal, searchVal);
+}
+
+// ===== Detail Modal =====
+function popup(url, w, h) {
+  var left = (screen.width - w) / 2;
+  var top = (screen.height - h) / 2;
+  window.open(url, '_blank', 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes');
+}
+
+function viewDetail(id) {
+  popup('history-detail.html', 820, 650);
+}
+
+function closeDetailModal() { /* standalone page */ }
+
+function copyDetail() {
+  if (!currentDetail) return;
+  var tmp = document.createElement('div');
+  tmp.innerHTML = currentDetail.fullContent;
+  navigator.clipboard.writeText(tmp.innerText).then(function() {
+    showToast('已复制到剪贴板');
+  });
+}
+
+function exportDetail(type) {
+  showToast('导出 ' + type.toUpperCase() + ' 文件（Demo）');
+}
+
+function reuseGeneration(id) {
+  showToast('已跳转回主页，回填全部配置（Demo：请点击侧边栏"创作"手动跳转）');
+  // Would navigate to workbench with config populated
+  setTimeout(function() {
+    window.location.href = '../page1-workbench/index.html';
+  }, 1000);
+}
+
+function showToast(msg) {
+  var t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function(){ t.remove(); }, 2000);
+}
+
+// ===== Init =====
+renderList();
+
+document.getElementById('detailModal').addEventListener('click', function(e) {
+  if (e.target === this) closeDetailModal();
+});
+</script>
+</body>
+</html>

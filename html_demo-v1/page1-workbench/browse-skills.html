@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全部 Skill</title>
+<link rel="stylesheet" href="../shared/styles.css">
+<style>body{background:#fff;padding:24px;height:auto;overflow:auto;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+h2{font-size:18px;margin-bottom:20px;color:#1a1a2e}
+.search-box{width:100%;height:36px;padding:0 12px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;outline:none;margin-bottom:16px}
+.search-box:focus{border-color:#1a56db;box-shadow:0 0 0 2px rgba(26,86,219,.1)}
+.card{border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;background:#fff;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.card:hover{box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card-info{flex:1}
+.card-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.card-desc{font-size:13px;color:#6b7280;margin-bottom:2px}
+.card-meta{font-size:12px;color:#9ca3af}
+.btn{display:inline-flex;align-items:center;height:32px;padding:0 14px;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn-primary{background:#1a56db;color:#fff}
+.btn-primary:hover{background:#1e40af}
+.btn-default{background:#fff;color:#374151;border:1px solid #d1d5db}
+.btn-default:hover{background:#f9fafb}
+.tag{display:inline-flex;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.tag-blue{background:#eff6ff;color:#1a56db}
+.tag-green{background:#ecfdf5;color:#059669}
+.footer{display:flex;justify-content:space-between;margin-top:20px;border-top:1px solid #e5e7eb;padding-top:16px}
+</style>
+</head>
+<body>
+
+<h2>全部 Skill</h2>
+
+<input type="text" class="search-box" placeholder="搜索 Skill..." oninput="filterList(this.value)">
+
+<div id="list">
+  <div class="card" data-name="标书生成">
+    <div class="card-info">
+      <div class="card-title">📝 标书生成 <span class="tag tag-green">V1</span> <span class="tag tag-blue">预置</span></div>
+      <div class="card-desc">招投标标书撰写</div>
+      <div class="card-meta">适用：财富, 机构</div>
+    </div>
+    <button class="btn btn-primary" onclick="select(this)">选择</button>
+  </div>
+  <div class="card" data-name="营销文案">
+    <div class="card-info">
+      <div class="card-title">📝 营销文案生成 <span class="tag tag-green">V2</span> <span class="tag tag-green">自定义</span></div>
+      <div class="card-desc">基金产品推广文案</div>
+      <div class="card-meta">适用：财富, 市场</div>
+    </div>
+    <button class="btn btn-primary" onclick="select(this)">选择</button>
+  </div>
+  <div class="card" data-name="投教文章">
+    <div class="card-info">
+      <div class="card-title">📝 投教文章 <span class="tag tag-green">V1</span> <span class="tag tag-blue">预置</span></div>
+      <div class="card-desc">投资者教育科普</div>
+      <div class="card-meta">适用：财富, 机构, 市场</div>
+    </div>
+    <button class="btn btn-primary" onclick="select(this)">选择</button>
+  </div>
+  <div class="card" data-name="合规审查">
+    <div class="card-info">
+      <div class="card-title">📝 合规审查 <span class="tag tag-green">V1</span> <span class="tag tag-blue">预置</span></div>
+      <div class="card-desc">内容合规性检查</div>
+      <div class="card-meta">适用：机构, 运营</div>
+    </div>
+    <button class="btn btn-primary" onclick="select(this)">选择</button>
+  </div>
+  <div class="card" data-name="投教文章2">
+    <div class="card-info">
+      <div class="card-title">📝 投教文章 <span class="tag tag-green">V2</span> <span class="tag tag-green">自定义</span></div>
+      <div class="card-desc">进阶投教内容生成</div>
+      <div class="card-meta">适用：财富, 市场</div>
+    </div>
+    <button class="btn btn-primary" onclick="select(this)">选择</button>
+  </div>
+</div>
+
+<div class="footer">
+  <button class="btn btn-default" onclick="alert('跳转到 Skill 管理页新建')">+ 新建 Skill</button>
+  <button class="btn btn-default" onclick="window.close()">关闭</button>
+</div>
+
+<script>
+function filterList(q){
+  q=q.toLowerCase();
+  document.querySelectorAll('#list .card').forEach(function(c){
+    c.style.display=c.getAttribute('data-name').toLowerCase().includes(q)?'':'none'
+  })
+}
+function select(btn){
+  var card=btn.closest('.card');
+  var titleEl=card.querySelector('.card-title');
+  var name=titleEl.childNodes[0].textContent.replace('📝 ','').trim();
+  if (window.opener && !window.opener.closed && window.opener.selectSkill) {
+    window.opener.selectSkill(name);
+    window.close();
+  } else {
+    alert('已选择：' + name + '\n（请在创作中心主页确认加载）');
+  }
+}
+</script>
+</body>
+</html>

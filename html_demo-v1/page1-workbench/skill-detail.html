@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill 详情 — 营销文案生成 Skill V2</title>
+<link rel="stylesheet" href="../shared/styles.css">
+<style>body{background:#fff;padding:24px;height:auto;overflow:auto;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;}
+h2{font-size:18px;margin-bottom:20px;color:#1a1a2e}
+.tree{margin-bottom:12px}
+.tree-header{display:flex;align-items:center;gap:6px;padding:10px 12px;cursor:pointer;border-radius:6px;font-size:15px;font-weight:600;background:#f9fafb;border:1px solid #e5e7eb;margin-bottom:6px}
+.tree-header:hover{background:#f3f4f6}
+.tree-header .arrow{font-size:11px;transition:transform .15s}
+.tree-header .arrow.collapsed{transform:rotate(-90deg)}
+.tree-body{margin-left:16px;padding:8px 0}
+.tree-body.hidden{display:none}
+.tree-editor{border:1px solid #e5e7eb;border-radius:6px;padding:12px;background:#fafbfc;font-family:"SF Mono","Consolas",monospace;font-size:13px;line-height:1.8;min-height:100px;outline:none;white-space:pre-wrap;margin-bottom:8px}
+.tree-editor:focus{border-color:#1a56db;background:#fff}
+.btn{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 14px;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn-primary{background:#1a56db;color:#fff}
+.btn-primary:hover{background:#1e40af}
+.btn-default{background:#fff;color:#374151;border:1px solid #d1d5db}
+.btn-default:hover{background:#f9fafb}
+.btn-sm{height:28px;padding:0 10px;font-size:12px}
+.ref-editor{border:1px solid #e5e7eb;border-radius:6px;margin-bottom:10px;overflow:hidden}
+.ref-editor-header{padding:8px 12px;background:#f9fafb;border-bottom:1px solid #e5e7eb;font-size:13px;font-weight:500}
+.ref-editor-body{padding:10px}
+.ref-editor-body textarea{width:100%;border:none;outline:none;resize:vertical;font-family:inherit;font-size:13px;line-height:1.8;min-height:80px;background:transparent}
+.save-toast{display:none;color:#059669;margin-left:8px;font-size:12px}
+.upload-zone{border:2px dashed #d1d5db;border-radius:8px;padding:20px;text-align:center;color:#9ca3af;cursor:pointer;transition:all .15s;font-size:13px}
+.upload-zone:hover{border-color:#1a56db;color:#1a56db;background:#fafbff}
+</style>
+</head>
+<body>
+
+<h2 id="detailTitle">营销文案生成 <span class="tag tag-green" style="font-size:14px;vertical-align:middle;" id="detailVer">V2</span></h2>
+
+<!-- SKILL.md -->
+<div class="tree">
+  <div class="tree-header" onclick="toggleTree(this)">
+    <span class="arrow">▼</span> SKILL.md
+  </div>
+  <div class="tree-body" id="skillMdBody">
+    <div class="tree-editor" contenteditable="true" id="skillMdEditor"># 目标
+生成符合合规要求的基金营销文案
+
+# 触发条件
+用户意图为"营销文案"、"产品推广"等
+
+# 流程
+1. 接收召回素材
+2. 按输出模板组织内容
+3. 确保风险提示完整</div>
+    <button class="btn btn-sm btn-primary" onclick="saveToast('toast1')">保存</button>
+    <span class="save-toast" id="toast1">✅ 保存成功</span>
+  </div>
+</div>
+
+<!-- references/ -->
+<div class="tree">
+  <div class="tree-header" onclick="toggleTree(this)">
+    <span class="arrow">▶</span> references/
+  </div>
+  <div class="tree-body hidden">
+    <div class="ref-editor">
+      <div class="ref-editor-header">提示词模板</div>
+      <div class="ref-editor-body"><textarea>你是一名专业的基金营销文案写手，请基于以下素材生成合规的营销文案...</textarea></div>
+    </div>
+    <div class="ref-editor">
+      <div class="ref-editor-header">输出结构模板</div>
+      <div class="ref-editor-body"><textarea>1.【标题】吸引眼球，不超过20字
+2.【摘要】3句话概括核心卖点
+3.【产品亮点】3-5个要点
+4.【风险提示】必须项
+5.【CTA】引导行动</textarea></div>
+    </div>
+    <div class="ref-editor">
+      <div class="ref-editor-header">评估标准</div>
+      <div class="ref-editor-body"><textarea>1. 合规性（40%）2. 吸引力（30%）3. 准确性（20%）4. 完整性（10%）</textarea></div>
+    </div>
+    <div class="ref-editor">
+      <div class="ref-editor-header">反模式（不要做）</div>
+      <div class="ref-editor-body"><textarea>- 不要编造数据
+- 不要省略风险提示
+- 不要夸大收益</textarea></div>
+    </div>
+    <button class="btn btn-sm btn-primary" onclick="saveToast('toast2')">保存全部</button>
+    <span class="save-toast" id="toast2">✅ 保存成功</span>
+  </div>
+</div>
+
+<!-- scripts/ -->
+<div class="tree">
+  <div class="tree-header" onclick="toggleTree(this)">
+    <span class="arrow">▶</span> scripts/
+  </div>
+  <div class="tree-body hidden">
+    <div class="upload-zone" onclick="this.querySelector('input').click()">
+      📁 拖拽或点击上传脚本文件
+      <input type="file" style="display:none" onchange="alert('已选择：'+this.files[0].name)">
+    </div>
+  </div>
+</div>
+
+<!-- assets/ -->
+<div class="tree">
+  <div class="tree-header" onclick="toggleTree(this)">
+    <span class="arrow">▶</span> assets/
+  </div>
+  <div class="tree-body hidden">
+    <div class="upload-zone" onclick="this.querySelector('input').click()">
+      📁 拖拽或点击上传资源文件
+      <input type="file" style="display:none" onchange="alert('已选择：'+this.files[0].name)">
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:24px;text-align:right;border-top:1px solid #e5e7eb;padding-top:16px">
+  <button class="btn btn-primary" id="btnConfirm">确认使用此 Skill</button>
+</div>
+
+<script>
+// 从 URL 读取 Skill 名称和版本
+var params = new URLSearchParams(window.location.search);
+var skillName = params.get('name') || '营销文案生成';
+var skillVer = parseInt(params.get('ver')) || 2;
+
+// 更新标题
+document.getElementById('detailTitle').childNodes[0].textContent = skillName + ' ';
+document.getElementById('detailVer').textContent = 'V' + skillVer;
+
+// 确认使用按钮 → 回调父窗口加载 Skill → 关闭自己
+document.getElementById('btnConfirm').addEventListener('click', function(){
+  if (window.opener && window.opener.loadSkill) {
+    window.opener.loadSkill(skillName, skillVer);
+    window.close();
+  } else {
+    alert('Skill 已加载到工作台');
+    window.close();
+  }
+});
+
+function toggleTree(el){
+  var body=el.nextElementSibling;
+  var arrow=el.querySelector('.arrow');
+  if(body.classList.contains('hidden')){body.classList.remove('hidden');arrow.textContent='▼'}
+  else{body.classList.add('hidden');arrow.textContent='▶'}
+}
+function saveToast(id){
+  var t=document.getElementById(id);
+  t.style.display='inline';
+  setTimeout(function(){t.style.display='none'},2000)
+}
+</script>
+</body>
+</html>

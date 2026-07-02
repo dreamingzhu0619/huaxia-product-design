@@ -1,0 +1,639 @@
+╭─── Claude Code v2.1.92 ──────────────────────────────────────────────────────╮
+│                                                    │ Tips for getting        │
+│                    Welcome back!                   │ started                 │
+│                                                    │ Run /init to create a … │
+│                       ▐▛███▜▌                      │ ─────────────────────── │
+│                      ▝▜█████▛▘                     │ Recent activity         │
+│                        ▘▘ ▝▝                       │ No recent activity      │
+│                                                    │                         │
+│       deepseek-v4-pro[1m] · API Usage Billing      │                         │
+│  D:\dreamingzhu_main\研究生\27秋招&暑期\暑期实习-… │                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+❯ /clear                                                                        
+  ⎿  (no content)
+
+❯                                                                               
+关于场景模板，就是顶部那块，为什么它现在不管选哪个，前面都带有一个“标书撰写”？  
+                                                                                
+按理说，这个框框本身应该只显示当前选择的场景，然后旁边加一个下拉框就行了        
+
+● Let我先看看项目结构和相关代码。
+
+  Listed 1 directory (ctrl+o to expand)
+
+❯                                                                               
+关于场景模板，就是顶部那块，为什么它现在不管选哪个，前面都带有一个“标书撰写”？  
+                                                                                
+按理说，这个框框本身应该只显示当前选择的场景，然后旁边加一个下拉框就行了,html是 
+D:\dreamingzhu_main\研究生\27秋招&暑期\暑期实习-华夏基金\dreaming_work\product_ 
+design\html-demo-v2                                                             
+
+  Read 2 files, listed 1 directory (ctrl+o to expand)
+
+● 找到问题了。看 index.html 第 211 行的按钮：
+
+  📋 标书撰写 <span class="version-badge">V2</span> <span class="arrow">▾</span>
+
+  按钮的文字 "标书撰写" 是直接写在 childNodes[0] 这个文本节点里的，而 JS 里
+  selectPresetScene（第 656 行）更新的是 childNodes[1]（恰好是版本号的那个
+  span），导致按钮文字永远以 "标书撰写" 开头。
+
+  修复方案：把场景名称包在一个带 id 的 span 里，让 JS 能准确更新它。
+
+● Update(dreaming_work\product_design\html-demo-v2\index.html)
+  ⎿  Error editing file
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(dreaming_work\product_design\html-demo-v2\index.html)
+  ⎿  Error editing file
+
+● Bash(sed -n '211p' "D:\dreamingzhu_main\研究生\27秋招&暑期\暑期实习-华夏基金\d
+      reaming_work\product_design\html-demo-v2\index.html" | cat -A)
+  ⎿          M-pM-^_M-^SM-^K M-fM- M-^GM-dM-9M-&M-fM-^RM-0M-eM-^FM-^Y <span
+      class="version-badge" id="topVersionBadge">V2</span> <span class="arr
+     ow" id="sceneArrow">M-bM-^VM-></span>$
+
+● Bash(sed -n '211p' "D:\dreamingzhu_main\研究生\27秋招&暑期\暑期实习-华夏基金\d
+      reaming_work\product_design\html-demo-v2\index.html" | od -c | head -5)
+  ⎿  0000000                                 360 237 223 213     346 240 20
+     7
+     0000020 344 271 246 346 222 260 345 206 231       <   s   p   a   n
+     … +7 lines (ctrl+o to expand)
+
+● Bash(sed -i '211s/<button class="scene-btn"
+      onclick="toggleSceneDropdown()">/<button class="scene-btn"
+      onclick="toggleSceneDropdown()">/' "D:\dreamingzhu_main\研究生\27…)
+  ⎿  done
+
+● Bash(sed -i '211s/📋 标书撰写 <span class="version-badge"
+      id="topVersionBadge">V2<\/span> <span class="arrow"
+      id="sceneArrow">▾<\/span>/📋 <span id="topSceneName">标书撰写<\…)
+  ⎿  done
+
+  Read 1 file (ctrl+o to expand)
+
+● Bash(python -c "
+      import codecs…)
+  ⎿  SUCCESS: replaced
+
+● Now fix the JavaScript to update the new span instead of the fragile
+  childNodes approach.
+
+● Update(dreaming_work\product_design\html-demo-v2\index.html)  ⎿  Error editing file
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(dreaming_work\product_design\html-demo-v2\index.html)
+  ⎿  Error editing file
+
+● Bash(python -c "
+      import codecs…)
+  ⎿  Replaced 2 occurrences of selectPresetScene childNodes hack
+     Remaining scene-btn childNodes refs: []
+     Done
+
+● 验证修复结果。
+
+  Read 1 file (ctrl+o to expand)
+
+● 已修复。总结一下问题和改动：
+
+  根因： 按钮的 HTML 结构里场景名称是硬编码在文本节点里的（"📋 标书撰写 "），而
+  selectPresetScene / selectCustomTemplate 里企图用 childNodes[1]
+  去更新文字，但这个索引实际指向的是版本号
+  <span>，导致版本号被替换成场景名，而原始文字 "标书撰写" 永远留在按钮上。
+
+  比如选 H5 时按钮显示的是：📋 标书撰写 H5长图生文 ▾（V2 被覆盖掉了）
+
+  修复（2 处改动）：
+
+  1. HTML 第 211 行 — 场景名称包了一层 <span id="topSceneName">，让它能被 JS
+  精确定位更新
+  2. JS 两个选择函数 — 把
+  document.querySelector('.scene-btn').childNodes[1].textContent = ... 改成
+  document.getElementById('topSceneName').textContent = name
+
+  现在选哪个场景，按钮就干净地显示那个场景的名称 + 版本号 +
+  下拉箭头，不会再有多余的 "标书撰写" 前缀了。
+
+✻ Brewed for 1m 52s
+
+❯ 我希望左右两边的框可以灵活地左右拉动，以便进行适配。比方说，如果召回素材的文  
+件名比较短，就可以稍微往右拉一拉                                                
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(dreaming_work\product_design\html-demo-v2\index.html)
+  ⎿  Error editing file
+
+● Bash(python -c "
+      import codecs…)
+  ⎿  CSS replaced OK
+     HTML replaced OK
+     JS NOT FOUND
+     All done
+
+● CSS 和 HTML 改好了，JS 没匹配上。让我看看初始化部分的准确内容。
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● Bash(python -c "
+      import codecs…)
+  ⎿  OK
+
+● 改好了。来看看最终效果。
+
+  Read 1 file (ctrl+o to expand)
+
+● 完成了。总结改动：
+
+  1. CSS：左面板 min-width 从 420px 降到 320px，去掉了 border-right，新增
+  .resizer 样式（5px 宽的拖拽条，hover/拖拽时变紫色）
+  2. HTML：在左面板和右面板之间插入 <div class="resizer" id="resizer">
+  3. JS：添加拖拽逻辑——按住分隔条左右拖动即可调整左边宽度，限制范围
+  18%~75%，拖动时鼠标变为 col-resize，禁止文字选中
+
+  现在你可以拖拽中间的分隔条来自由调整左右面板比例了。
+
+✻ Baked for 42s
+
+❯ 还发现一个问题：假如我现在想不选任何的场景和模板，但目前好像没有这个方法。是  
+不是得给场景模板默认增加一个“暂无”的选项呀？                                    
+
+● 对，应该加一个"暂无"作为默认项。我先确认下当前相关代码。
+  Read 1 file (ctrl+o to expand)
+
+● Update(dreaming_work\product_design\html-demo-v2\index.html)
+  ⎿  Error editing file
+
+● Bash(python -c "
+      import codecs…)
+  ⎿  Error: Exit code 1
+       File "<string>", line 77
+         document.getElementById('topSceneName')
+                                                ^
+     IndentationError: unindent does not match any outer indentation level
+
+● Bash(python -c "
+      import codecs…)
+  ⎿  1. OK
+     2. OK
+     3. 2 occurrences replaced
+     Done
+
+● 验证下改动效果。
+
+  Read 1 file (ctrl+o to expand)
+
+● 完成了。改动总结：
+
+  1. 下拉菜单顶部新增"暂无"选项，用分隔线与下方预设模板区分
+  2. selectNone() 
+  函数：清除所有选中状态、按钮文字变为"暂无"、隐藏版本号徽标、清空
+  activeTemplate
+  3. selectPresetScene / selectCustomTemplate 里加了 style.display = ''
+  恢复版本号显示（因为选"暂无"后它被隐藏了）
+
+  现在打开下拉菜单，第一个选项就是灰色的"暂无"，点击即可取消所有场景/模板选择。
+
+✻ Brewed for 45s
+
+❯ 但我觉得显示“暂无”感觉怪怪的。                                                
+                                                                                
+反正我需要一个地方，如果没有选择模板的话，我直接在下面填写，然后可以保存为新的  
+模板。                                                                          
+
+● 明白，你说得对。在动手改之前，我想先确认一个关键问题：
+
+  当没有选中任何模板时，顶部那个按钮你希望显示什么？
+
+  几个方向供参考：
+
+  1. "空白模板" — 表示从零开始，后续可保存为新模板
+  2. "新建模板" — 强调创建动作
+  3. "自定义" — 表示自由配置
+  4. 干脆去掉"暂无"选项，而是在下拉菜单底部加一个"+ 
+  新建模板"按钮，点击后进入空白状态
+
+  你倾向哪种？或者你有别的想法？
+
+❯ 我觉得可以默认选择“自定义”，然后显示一片空白需要他们在下面填好素材检索的      
+keywords，选好知识库，并填好提示词等等                                          
+
+● 明白，就是默认空白状态，让用户从零开始配。我来改。
+
+  Read 1 file (ctrl+o to expand)
+
+● Bash(python -c "
+      import codecs…)
+  ⎿  1. OK
+     2. OK
+     3. OK
+     … +3 lines (ctrl+o to expand)
+
+● 等一下，还需要处理一个问题：选预设模板或自定义模板时，顶部的"自定义"选项也要取
+  消选中。让我检查下。
+
+  Read 1 file (ctrl+o to expand)
+
+● 需要在选预设/自定义模板时也取消"自定义"的高亮。
+
+● Bash(python -c "
+      import codecs…)
+  ⎿  Error: Exit code 1
+       File "<string>", line 9
+         new1 = "document.querySelector('#customTemplateList 
+     .scene-option').classList.remove('selected');\n  document.querySelector('[d
+     ata-scene="custom"]').classList.remove('selected');\n\n  
+     loadPresetData(scene);"
+                                                                                
+                                                                        ^^^^^^
+     SyntaxError: invalid syntax
+
+● Bash(python << 'PYEOF'
+      import codecs…)
+  ⎿  1. OK
+     2. OK
+     Done
+
+● 最后验证下整体效果。
+
+  Read 1 file (ctrl+o to expand)
+● selectPresetScene 里去掉了两次"自定义"选中态，删掉重复的。
+
+● Update(dreaming_work\product_design\html-demo-v2\index.html)
+  ⎿  Error editing file
+
+  Read 1 file (ctrl+o to expand)
+
+● Bash(python << 'PYEOF'
+      import codecs…)
+  ⎿  OK
+
+● 搞定。总结所有改动：
+
+  默认状态改为"自定义"：
+  - 顶部按钮默认显示 📋 自定义 ▾，版本号隐藏
+  - 下拉菜单顶部"自定义"默认选中（高亮）
+  - 所有表单字段（关键词、时间、文件类型、召回来源、提示词、输出格式）全部空白
+
+  交互逻辑：
+  - 点击"自定义" → 清空所有表单，activeTemplate = null
+  - 点击任何预设模板 → 自动填入对应数据，按钮显示模板名 + 版本号
+  - 点击任何自定义模板 → 同理，按钮恢复版本号显示
+  - 三方（自定义 / 预设 / 自定义模板）选中态互斥
+
+  保存兼容：
+  - "保存完整模板"弹窗对 activeTemplate = null
+  做了兜底处理，显示"模板'自定义'已被修改"
+  - 用户在空白状态填好内容后，可保存为新模板
+
+✻ Cooked for 1m 7s
+
+❯ 在这个自定义的情况下，点击保存完成模板又没有反应                              
+
+  Read 1 file (ctrl+o to expand)
+
+● 找到了。第 1120 行：activeTemplate 为 null 时，activeTemplate.version
+  直接报错，整个弹窗崩了。
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(dreaming_work\product_design\html-demo-v2\index.html)
+  ⎿  Error editing file
+
+● Bash(python << 'PYEOF'
+      import codecs…)
+  ⎿  OK
+
+● 修好了。问题是 activeTemplate 为 null 时，activeTemplate.version
+  直接抛异常，弹窗根本出不来。
+
+  修复内容：
+  - 自定义模式下，"覆盖原版本"选项隐藏、禁用，强制走"另存为新模板"
+  - 默认模板名称填"我的自定义模板"
+  - 有模板时行为不变
+
+❯ 刚才我保存了一个新模板，但保存完成再退出去点击顶上的“场景模板”时，并没有出现  
+我那个新的模板                                                                  
+
+  Read 1 file (ctrl+o to expand)
+
+● Bash(python << 'PYEOF'
+      import codecs…)
+  ⎿  OK
+
+● 现在需要让 selectCustomTemplate 能加载已保存的自定义模板数据。
+
+  Read 1 file (ctrl+o to expand)
+
+● Bash(python << 'PYEOF'
+      import codecs…)
+  ⎿  OK
+● 好了。总结改动：
+
+  问题： confirmSaveTemplate
+  另存新模板时只弹了个成功提示，实际上没有把模板加到下拉列表里。
+
+  修复内容：
+
+  1. 新增 customTemplateStore —
+  存储用户保存的自定义模板数据（关键词、日期、提示词等）
+  2. confirmSaveTemplate 另存分支 现在会：
+    - 把模板名和当前表单数据存入 customTemplateStore
+    - 动态往 #customTemplateList 里追加一个新的 scene-option DOM 节点
+    - 更新顶栏按钮显示新模板名 + V1
+  3. 新增 loadCustomTemplateData — 点击已保存的自定义模板时，从 store
+  里恢复表单数据
+  4. selectCustomTemplate 增加了对 custom-* 场景的识别，调用
+  loadCustomTemplateData
+
+  现在保存完新模板后，下拉菜单的"自定义模板"区域就能看到它，点击也能恢复当时的配
+  置。
+
+✻ Sautéed for 49s
+
+❯ 还是不行                                                                      
+
+● 让我看看当前完整代码，排查问题。
+
+  Read 1 file (ctrl+o to expand)
+
+● 让我完整诊断一下当前的 JS 函数。
+
+  Searched for 1 pattern, read 1 file (ctrl+o to expand)
+
+● 代码逻辑看起来没有明显的错误。让我做两件事：1）确保页面初始加载时表单也是空的
+  （匹配"自定义"默认状态），2）用更可靠的事件绑定方式。
+
+● Bash(python << 'PYEOF'
+      import codecs…)
+  ⎿  1. OK
+     2. FAIL
+     "INIT =====\n  // Event delegation for material checkboxes\ndocument.g
+     … +4 lines (ctrl+o to expand)
+
+  Searched for 1 pattern, read 1 file (ctrl+o to expand)
+
+● Bash(python << 'PYEOF'
+      import codecs…)
+  ⎿  OK
+
+● 好了。总结这次改的所有东西：
+
+  问题根因：
+  1. activeTemplate 为 null 时 openSaveTemplateModal 直接崩（访问 .version
+  报错）
+  2. confirmSaveTemplate 另存时只弹提示，没有真正把模板追加到下拉列表
+  3. 页面初始加载默认为"自定义"，但表单里还有旧数据
+
+  修复内容：
+
+  ┌────────────────────┬────────────────────────────────────────────────────┐
+  │        位置        │                        改动                        │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ openSaveTemplateMo │ null 时隐藏"覆盖原版本"，强制走"另存为"，默认名"我 │
+  │ dal                │ 的自定义模板"                                      │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ confirmSaveTemplat │ 另存分支：写入 customTemplateStore、动态创建 DOM   │
+  │ e                  │ 追加到 #customTemplateList、更新顶栏               │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ loadCustomTemplate │ 新函数，根据 sceneId 从 store 恢复表单数据         │
+  │ Data               │                                                    │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ selectCustomTempla │ 增加对 custom-* 模板的识别加载                     │
+  │ te                 │                                                    │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ selectPresetScene  │ 修复 querySelector →                               │
+  │                    │ querySelectorAll，确保所有自定义模板都取消选中     │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ 动态 DOM 事件      │ 用 addEventListener 替代 div.onclick               │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ 页面初始化         │ 加 clearFormData()，确保默认"自定义"状态下表单为空 │
+  └────────────────────┴────────────────────────────────────────────────────┘
+
+  你可以刷新页面再试一下：默认是空白"自定义"，填好内容 → 保存完整模板 → 另存 →
+  再打开下拉菜单，"自定义模板"区域就能看到刚保存的模板了。
+
+✻ Sautéed for 2m 37s
+
+❯ 把上述所有改动更新到线框图里                                                  
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(dreaming_work\product_design\html-demo-v2\wireframe-v1.md)
+  ⎿  Added 1 line, removed 1 line
+      1 -# AIGC 创作中台 — 框线图 v1                                     
+      1 +# AIGC 创作中台 — 框线图 v2                                     
+      2  
+      3  ```
+      4  ┌───────────────────────────────────────────────────────────────
+         ───────────┐
+
+● Update(dreaming_work\product_design\html-demo-v2\wireframe-v1.md)
+  ⎿  Added 6 lines, removed 3 lines
+       6  │  ┌───────────────────────────────────────────────────────────
+          ───────┐   │
+       7  │  │  TOP BAR                                                  
+                 │   │
+       8  │  │                                                          ┌
+          ──────┐│   │
+       9 -│  │  [📋 标书撰写  [V2] ▾]                                   │
+         - Logo ││   │                                                   
+       9 +│  │  场景/模板 [📋 自定义 ▾]                                 │
+         + Logo ││   │                                                   
+      10  │  │                                                           
+                   │   │
+      11 -│  │  下拉展开（点击列表项直接切换场景）：                     
+         -           │   │                                               
+      11 +│  │  下拉展开：                                               
+         +         │   │                                                 
+      12  │  │  ┌──────────────────────────────────────┐                 
+                   │   │
+      13 +│  │  │   自定义 ← 默认选中（无版本号）       │                
+         +          │   │                                                
+      14 +│  │  │ ──────────────────────────────────── │                 
+         +         │   │                                                 
+      15  │  │  │ 预设模板                              │                
+                    │   │
+      14 -│  │  │   标书撰写 ──────────────────── [V2] │ ← 选中高亮      
+         -         │   │                                                 
+      16 +│  │  │   标书撰写 ──────────────────── [V2] │                 
+         +         │   │                                                 
+      17  │  │  │   H5长图生文 ───────────────── [V3] │                  
+                  │   │
+      18  │  │  │   营销话术生成 ──────────────── [V1] │                 
+                   │   │
+      19  │  │  │   研报撰写 ─────────────────── [V1] │                  
+                  │   │
+     ...
+      22  │  │  │ 自定义模板                            │                
+                    │   │
+      23  │  │  │   我的标书模板 ──────────────── [V1] │                 
+                   │   │
+      24  │  │  │   我的H5模板 ───────────────── [V1] │                  
+                  │   │
+      25 +│  │  │   (用户保存的模板动态追加至此)        │                
+         +          │   │                                                
+      26  │  │  └──────────────────────────────────────┘                 
+                   │   │
+      27  │  │                                                          └
+          ──────┘│   │
+      28  │  └───────────────────────────────────────────────────────────
+          ───────┘   │
+
+● Update(dreaming_work\product_design\html-demo-v2\wireframe-v1.md)  ⎿  Error editing file
+
+  Read 1 file (ctrl+o to expand)
+
+● Bash(python << 'PYEOF'
+      import codecs…)
+  ⎿  1. OK
+     2. OK
+     Done
+
+● Now update the save modal section to show the custom-mode variant.
+
+● Update(dreaming_work\product_design\html-demo-v2\wireframe-v1.md)
+  ⎿  Error editing file
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(dreaming_work\product_design\html-demo-v2\wireframe-v1.md)
+  ⎿  Added 20 lines
+      410  
+      411  ### 模板保存 — 版本冲突
+      412  
+      413 +**有模板时（覆盖 / 另存）：**                                 
+      414 +                                                              
+      415  加载模板并修改后，点击 [保存完整模板] 时弹出：
+      416  
+      417  ```
+     ...
+      426  └──────────────────────────────────────┘
+      427  ```
+      428  
+      429 +**自定义模式（无模板时，仅另存）：**                          
+      430 +                                                              
+      431 +默认"自定义"状态下无已选模板，点击 [保存完整模板] 时弹出：    
+      432 +                                                              
+      433 +```                                                           
+      434 +┌──────────────────────────────────────┐                      
+      435 +│  模板"自定义"已被修改                 │                     
+      436 +│                                      │                      
+      437 +│  (无"覆盖原版本"选项，强制走另存)     │                     
+      438 +│  ● 另存为新模板                      │                      
+      439 +│     模板名称：[我的自定义模板_]       │                     
+      440 +│                                      │                      
+      441 +│        [取消]    [确认保存]           │                     
+      442 +└──────────────────────────────────────┘                      
+      443 +```                                                           
+      444 +                                                              
+      445 +保存后模板自动追加到顶部下拉的「自定义模板」列表中，按钮同步更
+          +新为模板名 + V1。                                             
+      446 +                                                              
+      447  **版本递增规则**：
+      448  - 选择「覆盖原版本」→ 版本号自动 +1（如 V2 → V3），顶栏 badge 
+           和下拉列表中同步更新。
+      449  - 选择「另存为新模板」→ 原版本不变，新模板默认 V1，出现在「自
+           定义模板」列表中。
+
+● Now let me add a section describing the custom/blank mode and resizable
+  panels. Let me read the area after the presets section.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(dreaming_work\product_design\html-demo-v2\wireframe-v1.md)
+  ⎿  Added 46 lines
+      275  > 每个预设场景绑定了预设的：召回关键词、日期范围、文件类型、召
+           回来源、内容提示词模板、输出格式模板、能力开关状态。
+      276  > 用户加载后可在主页上覆盖修改任意字段。
+      277  
+      278 +**自定义模式（默认状态，无模板）：**                          
+      279 +                                                              
+      280 +页面默认选中「自定义」，所有字段空白，用户从零开始填写：      
+      281 +                                                              
+      282 +```                                                           
+      283 +左栏：                                                        
+      284 +┌────────────────────────────────┐                            
+      285 +│ ① 素材检索                      │                           
+      286 +│ 🔍 (空)                         │                           
+      287 +│ [📅时间▾] [📄类型▾]            │                            
+      288 +│ 📁召回来源▾           [搜索]   │                            
+      289 +└────────────────────────────────┘                            
+      290 +┌────────────────────────────────┐                            
+      291 +│ ② 提示词 & 输出格式              │                          
+      292 +│ ┌─ 内容提示词 ────────────────┐ │                           
+      293 +│ │ [(空) ▾]           [💾]     │ │                           
+      294 +│ │ (空白，用户手动输入)         │ │                          
+      295 +│ └──────────────────────────────┘ │                          
+      296 +│ ┌─ 输出格式 ──────────────────┐ │                           
+      297 +│ │ [格式模板 ▾]        [💾]    │ │                           
+      298 +│ │ (空白，用户手动输入)         │ │                          
+      299 +│ └──────────────────────────────┘ │                          
+      300 +│ □ 联网搜索  □ 深度思考          │                           
+      301 +│ [保存完整模板] [生成]           │                           
+      302 +└────────────────────────────────┘                            
+      303 +```                                                           
+      304 +                                                              
+      305 +> 自定义模式下无预填数据，用户需自行填写素材检索条件和提示词。
+          +点击「保存完整模板」后强制走另存流程，保存后的模板出现在顶部下
+          +拉的「自定义模板」列表中。                                    
+      306 +                                                              
+      307 +### 面板拖拽调整                                              
+      308 +                                                              
+      309 +左右面板之间有一条可拖拽的分隔条，hover 时变为主题色：        
+      310 +                                                              
+      311 +```                                                           
+      312 +┌──────────────────────────┬──────────────────────────────────
+          +─────┐                                                        
+      313 +│  LEFT (默认 45%)          ││  RIGHT (默认 55%)              
+          +       │                                                      
+      314 +│                          ││                                 
+          +       │                                                      
+      315 +│                          ││                                 
+          +       │                                                      
+      316 +│      ← 拖拽 ▏→            ││                                
+          +        │                                                     
+      317 +│                          ││                                 
+          +       │                                                      
+      318 +└──────────────────────────┴──────────────────────────────────
+          +─────┘                                                        
+      319 +                    ↑ 分隔条 (5px, hover/拖拽时紫色)          
+      320 +```                                                           
+      321 +                                                              
+      322 +拖拽范围：左面板 18%~75%。拖拽时鼠标变为 col-resize。         
+      323 +                                                              
+      324  ### 模板保存 / 编辑页（与主页左栏同构，无右栏）
+      325  
+      326  ```
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● 线框图已更新完成，版本从 v1 → v2。主要改动：
+
+  ┌─────────────┬───────────────────────────────────────────────────────────┐
+  │    位置     │                         更新内容                          │
+  ├─────────────┼───────────────────────────────────────────────────────────┤
+  │ 顶部栏      │ 默认显示 📋                                               │
+  │             │ 自定义（无版本号），下拉菜单顶部新增"自定义"选项          │
+  ├─────────────┼───────────────────────────────────────────────────────────┤
+  │ 下拉菜单    │ 三区结构：自定义 → 预设模板 →                             │
+  │             │ 自定义模板（底部标注用户保存的动态追加）                  │
+  ├─────────────┼───────────────────────────────────────────────────────────┤
+  │ 主布局      │ 左面板标注"可拖拽调整"，右面板标注"自适应"，比例范围      │
+  │             │ 18%~75%                                                   │
+  ├─────────────┼───────────────────────────────────────────────────────────┤
+  │ 新增：自定  │ 表单全空白的默认状态示意，说明用户从零填写、保存走另存流  │
+  │ 义模式      │ 程                                                        │
+  ├─────────────┼───────────────────────────────────────────────────────────┤
+  │ 新增：面板  │ ASCII 图示展示分隔条位置、hover 效果、拖拽行为            │
+  │ 拖拽        │                                                           │
+  ├─────────────┼───────────────────────────────────────────────────────────┤
+  │ 模板保存    │ 新增"自定义模式"弹窗变体（无覆盖原版本选项，强制另存，默  │
+  │             │ 认名"我的自定义模板"）                                    │
+  └─────────────┴───────────────────────────────────────────────────────────┘
+
+✻ Baked for 1m 36s

@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIGC 创作中心 — 生成工作台</title>
+<link rel="stylesheet" href="../shared/styles.css">
+<style>
+  .input-row { display: flex; gap: 8px; align-items: center; }
+  .input-row input[type="text"] { flex: 1; height: 36px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; }
+  .input-row input[type="text"]:focus { border-color: #1a56db; box-shadow: 0 0 0 2px rgba(26,86,219,0.1); }
+  .final-recall { margin-top: 10px; }
+  .batch-count { font-size: 13px; color: #6b7280; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-logo">AIGC 创作中心</div>
+    <div class="header-right">
+      <span class="header-dept">华夏财富</span>
+      <div class="header-avatar" title="用户">张</div>
+    </div>
+  </header>
+
+  <!-- Body -->
+  <div class="body">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="sidebar-section">功能</div>
+      <a class="sidebar-item active" href="../page1-workbench/index.html">
+        <span class="dot"></span> 创作
+      </a>
+      <a class="sidebar-item" href="../page2-skill-management/index.html">
+        <span class="dot"></span> Skill
+      </a>
+      <a class="sidebar-item" href="../page3-knowledge-base/index.html">
+        <span class="dot"></span> 知识库
+      </a>
+      <a class="sidebar-item" href="../page4-permission/index.html">
+        <span class="dot"></span> 权限
+      </a>
+      <a class="sidebar-item" href="../page5-history/index.html">
+        <span class="dot"></span> 历史
+      </a>
+      <a class="sidebar-item" href="../page6-user-management/index.html">
+        <span class="dot"></span> 用户
+      </a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main" id="mainContent">
+
+      <!-- ① 选定知识库 + 召回文档 -->
+      <section class="section" id="secRecall">
+        <div class="section-title"><span class="num">①</span> 选定知识库 + 召回文档</div>
+        <div class="search-row">
+          <input type="text" id="keywordInput" placeholder="请输入关键词搜索文档..." onkeydown="if(event.key==='Enter')doSearch()">
+          <button class="btn btn-primary" onclick="doSearch()">搜索</button>
+          <select id="kbSelect">
+            <option>华夏知识库</option>
+            <option>营销素材库</option>
+            <option>标书素材库</option>
+            <option>投教素材库</option>
+          </select>
+        </div>
+
+        <!-- Search Results -->
+        <div id="searchResults" class="doc-list" style="display:none;">
+          <div style="font-weight:500;margin-bottom:8px;font-size:13px;color:#374151;">本次召回（默认全选）：</div>
+          <div id="searchResultList"></div>
+          <div style="margin-top:8px;">
+            <button class="btn btn-sm btn-default" onclick="keepSelected()">📥 加入素材池</button>
+          </div>
+        </div>
+
+        <!-- Final Recall Results -->
+        <div id="finalRecall" class="final-recall" style="display:none;">
+          <div class="batch-count">📦 素材池（共 <span id="totalDocs">0</span> 个文档，<span id="totalBatches">0</span> 批）</div>
+          <div id="batchList"></div>
+          <!-- 素材池操作栏：未确认时显示"确认使用"按钮 -->
+          <div id="materialBar" style="margin-top:12px;padding:10px 14px;border-radius:6px;font-size:13px;transition:all 0.3s;">
+            <div id="materialBarPending" style="display:flex;align-items:center;gap:10px;background:#fffbeb;border:1px solid #fcd34d;padding:10px 14px;border-radius:6px;color:#92400e;">
+              <span style="font-size:18px;">📋</span>
+              <span>素材池中 <strong id="readyDocCount">0</strong> 个文档待确认</span>
+              <span style="flex:1;"></span>
+              <button class="btn btn-sm btn-primary" onclick="confirmMaterial()" id="btnConfirmMaterial">✅ 确认使用</button>
+              <button class="btn btn-sm btn-default" onclick="clearMaterial()">清空</button>
+            </div>
+            <div id="materialBarConfirmed" style="display:none;align-items:center;gap:10px;background:#f0fdf4;border:1px solid #86efac;padding:10px 14px;border-radius:6px;color:#166534;">
+              <span style="font-size:18px;">✅</span>
+              <span><strong>素材已锁定</strong> — 共 <strong id="lockedDocCount">0</strong> 个文档将用于下方 Skill 生成</span>
+              <span style="flex:1;"></span>
+              <button class="btn btn-sm btn-default" onclick="unlockMaterial()">🔓 解除锁定</button>
+              <span style="font-size:20px;color:#86efac;">⬇</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ② 选择 Skill -->
+      <section class="section" id="secSkill">
+        <div class="section-title"><span class="num">②</span> 选择 Skill</div>
+        <div class="input-row">
+          <input type="text" id="skillInput" placeholder="输入创作需求 / @Skill 名称回车触发..." onkeydown="if(event.key==='Enter')matchSkill()">
+          <button class="btn btn-default btn-sm" onclick="openBrowseSkillModal()" title="浏览全部 Skill">📋</button>
+          <button class="btn btn-primary btn-sm" onclick="matchSkill()">发送</button>
+        </div>
+
+        <!-- Skill Match Result -->
+        <div id="skillMatchResult"></div>
+
+        <!-- Skill Status Bar -->
+        <div id="skillStatusBar" style="display:none;" class="skill-bar">
+          <span>✅ 已加载：<strong id="loadedSkillName">—</strong> <span class="tag tag-green" id="loadedSkillVer" style="display:none;"></span></span>
+          <a href="#" onclick="openSkillDetailModal();return false;">[查看详情]</a>
+          <a href="#" onclick="removeSkill();return false;" style="color:#ef4444;">[✕ 移除]</a>
+          <span style="margin-left:auto;">评估阈值：<input type="number" class="threshold-input" id="thresholdInput" value="90" min="0" max="100"> 分</span>
+          <label style="font-size:12px;color:#6b7280;display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="disableEval" onchange="toggleEval()"> 不使用评估
+          </label>
+        </div>
+      </section>
+
+      <!-- ③ 生成结果 -->
+      <section class="section" id="secGenerate">
+        <div class="section-title"><span class="num">③</span> 生成结果</div>
+        <div class="generate-area">
+          <button class="btn btn-primary btn-lg" onclick="doGenerate()" style="min-width:200px;">═════ 生成 ═════</button>
+        </div>
+
+        <div id="resultArea" style="display:none;">
+          <div class="result-card">
+            <div class="result-header" id="resultHeader">
+              <span>AI 评分：<span class="result-score warning" id="scoreDisplay">87</span> / 阈值：<span id="thresholdDisplay">90</span> <span style="color:#ef4444;">⚠ 低于阈值</span></span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm btn-default" onclick="adjustThreshold()">调阈值</button>
+                <button class="btn btn-sm btn-primary" onclick="doGenerate()">重生成</button>
+              </div>
+            </div>
+            <div class="result-body" contenteditable="true" id="resultContent">
+              <h2 style="margin-bottom:8px;">华夏沪深300ETF：稳健之选</h2>
+              <p style="color:#1a56db;font-size:12px;margin-bottom:12px;">源: 华夏沪深300ETF产品手册_v3.pdf</p>
+              <p>在当前震荡市中，沪深300ETF凭借其广泛的行业覆盖和低波动特性，成为投资者稳健资产配置的重要选择。</p>
+              <p>该产品紧密跟踪沪深300指数，涵盖消费、金融、科技等核心赛道，兼具成长性与防御性。相比主动管理型基金，ETF费率更低、持仓更透明，是参与A股核心资产的理想工具。</p>
+              <p>建议投资者根据自身风险偏好，适当配置10%-20%的资产于沪深300ETF，以实现组合的稳健增长。</p>
+              <p style="color:#ef4444;font-weight:500;margin-top:12px;">⚠ 风险提示：基金有风险，投资需谨慎。过往业绩不预示未来表现，投资者应根据自身情况审慎决策。</p>
+            </div>
+            <div class="result-footer">
+              <button class="btn btn-sm btn-primary" onclick="doGenerate()">重新生成</button>
+              <button class="btn btn-sm btn-default" onclick="copyResult()">复制</button>
+              <button class="btn btn-sm btn-default" onclick="exportDoc('word')">导出 Word</button>
+              <button class="btn btn-sm btn-default" onclick="exportDoc('pdf')">导出 PDF</button>
+              <span style="margin-left:auto;font-size:12px;color:#6b7280;">可在线编辑内容</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===== Modal: Skill 详情弹窗 ===== -->
+<div class="modal-overlay" id="skillDetailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="skillDetailTitle">营销文案生成 <span class="tag tag-green">V2</span></h3>
+      <button class="modal-close" onclick="closeSkillDetailModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="tree-item">
+        <div class="tree-header" onclick="toggleTree(this)">
+          <span class="arrow">▼</span> SKILL.md
+        </div>
+        <div class="tree-body" id="skillMdBody">
+          <div class="tree-editor" contenteditable="true" id="skillMdEditor"># 目标
+生成符合合规要求的基金营销文案
+
+# 触发条件
+用户意图为"营销文案"、"产品推广"等
+
+# 流程
+1. 接收召回素材
+2. 按输出模板组织内容
+3. 确保风险提示完整</div>
+          <div style="margin-bottom:12px;">
+            <button class="btn btn-sm btn-primary" onclick="saveSkillSection('SKILL.md')">保存</button>
+            <span class="save-toast" id="toastSkillMd" style="display:none;color:#059669;margin-left:8px;font-size:12px;">✅ 保存成功</span>
+          </div>
+        </div>
+      </div>
+      <div class="tree-item">
+        <div class="tree-header" onclick="toggleTree(this)">
+          <span class="arrow">▶</span> references/
+        </div>
+        <div class="tree-body hidden" id="refsBody">
+          <div class="ref-editor">
+            <div class="ref-editor-header">提示词模板</div>
+            <div class="ref-editor-body">
+              <textarea>你是一名专业的基金营销文案写手，请基于以下素材生成合规的营销文案...</textarea>
+            </div>
+          </div>
+          <div class="ref-editor">
+            <div class="ref-editor-header">输出结构模板</div>
+            <div class="ref-editor-body">
+              <textarea>1.【标题】吸引眼球，不超过20字
+2.【摘要】3句话概括核心卖点
+3.【产品亮点】3-5个要点
+4.【风险提示】必须项
+5.【CTA】引导行动</textarea>
+            </div>
+          </div>
+          <div class="ref-editor">
+            <div class="ref-editor-header">评估标准</div>
+            <div class="ref-editor-body">
+              <textarea>1. 合规性（40%）2. 吸引力（30%）3. 准确性（20%）4. 完整性（10%）</textarea>
+            </div>
+          </div>
+          <div class="ref-editor">
+            <div class="ref-editor-header">反模式（不要做）</div>
+            <div class="ref-editor-body">
+              <textarea>- 不要编造数据
+- 不要省略风险提示
+- 不要夸大收益</textarea>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="saveSkillSection('references')">保存全部</button>
+          <span class="save-toast" id="toastRefs" style="display:none;color:#059669;margin-left:8px;font-size:12px;">✅ 保存成功</span>
+        </div>
+      </div>
+      <div class="tree-item">
+        <div class="tree-header" onclick="toggleTree(this)">
+          <span class="arrow">▶</span> scripts/
+        </div>
+        <div class="tree-body hidden">
+          <div class="upload-zone" onclick="this.querySelector('input').click()">
+            📁 拖拽或点击上传脚本文件
+            <input type="file" style="display:none;" onchange="alert('文件已选择：'+this.files[0].name)">
+          </div>
+        </div>
+      </div>
+      <div class="tree-item">
+        <div class="tree-header" onclick="toggleTree(this)">
+          <span class="arrow">▶</span> assets/
+        </div>
+        <div class="tree-body hidden">
+          <div class="upload-zone" onclick="this.querySelector('input').click()">
+            📁 拖拽或点击上传资源文件
+            <input type="file" style="display:none;" onchange="alert('文件已选择：'+this.files[0].name)">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="closeSkillDetailModal()">取消</button>
+      <button class="btn btn-primary" onclick="confirmUseSkill()">保存并加载到工作台</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: 浏览全部 Skill ===== -->
+<div class="modal-overlay" id="browseSkillModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>全部 Skill</h3>
+      <button class="modal-close" onclick="closeBrowseSkillModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-search">
+        <input type="text" placeholder="搜索 Skill..." id="skillSearchInput" oninput="filterSkills()">
+      </div>
+      <div class="skill-card-list" id="skillCardList">
+        <div class="skill-card" data-name="标书生成">
+          <div class="skill-card-info">
+            <div class="skill-card-title">📝 标书生成 <span class="tag tag-green">V1</span> <span class="tag tag-blue">预置</span></div>
+            <div class="skill-card-desc">招投标标书撰写</div>
+            <div class="skill-card-meta">适用：财富, 机构</div>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="selectSkill('标书生成')">选择</button>
+        </div>
+        <div class="skill-card" data-name="营销文案">
+          <div class="skill-card-info">
+            <div class="skill-card-title">📝 营销文案生成 <span class="tag tag-green">V2</span> <span class="tag tag-green">自定义</span></div>
+            <div class="skill-card-desc">基金产品推广文案</div>
+            <div class="skill-card-meta">适用：财富, 市场</div>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="selectSkill('营销文案生成')">选择</button>
+        </div>
+        <div class="skill-card" data-name="投教文章">
+          <div class="skill-card-info">
+            <div class="skill-card-title">📝 投教文章 <span class="tag tag-green">V1</span> <span class="tag tag-blue">预置</span></div>
+            <div class="skill-card-desc">投资者教育科普</div>
+            <div class="skill-card-meta">适用：财富, 机构, 市场</div>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="selectSkill('投教文章')">选择</button>
+        </div>
+        <div class="skill-card" data-name="合规审查">
+          <div class="skill-card-info">
+            <div class="skill-card-title">📝 合规审查 <span class="tag tag-green">V1</span> <span class="tag tag-blue">预置</span></div>
+            <div class="skill-card-desc">内容合规性检查</div>
+            <div class="skill-card-meta">适用：机构, 运营</div>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="selectSkill('合规审查')">选择</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="alert('跳转到 Skill 管理页新建')">+ 新建 Skill</button>
+      <button class="btn btn-default" onclick="closeBrowseSkillModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: 文档预览 ===== -->
+<div class="modal-overlay" id="docPreviewModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="docPreviewTitle">文档预览</h3>
+      <button class="modal-close" onclick="closeDocPreviewModal()">✕</button>
+    </div>
+    <div class="modal-body" id="docPreviewContent" style="line-height:1.8;font-size:14px;">
+      <!-- Preview content injected by JS -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="closeDocPreviewModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Data =====
+let batches = [];
+let batchId = 0;
+var currentSkillName = '';
+var currentSkillVer = 1;
+var materialConfirmed = false;
+
+// ===== Toast =====
+function showToast(msg) {
+  var t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function(){ t.remove(); }, 2000);
+}
+
+// ===== Tooltip =====
+function showTooltip(e) {
+  // handled by CSS hover
+}
+
+// ===== Document Search =====
+function doSearch() {
+  var kw = document.getElementById('keywordInput').value.trim();
+  if (!kw) { alert('请输入搜索关键词'); return; }
+  var kb = document.getElementById('kbSelect').value;
+
+  // Simulate search results
+  var docs = [
+    { name: '华夏沪深300ETF产品手册_v3.pdf', type: 'pdf' },
+    { name: '2025Q1市场分析报告.docx', type: 'docx' },
+    { name: '同业竞品对比-2025.xlsx', type: 'xlsx' },
+    { name: '营销合规审查要点.pdf', type: 'pdf' }
+  ];
+
+  // Random subset for demo
+  var picked = docs.slice(0, Math.floor(Math.random() * 2) + 2);
+
+  var html = '';
+  picked.forEach(function(d, i) {
+    html += '<div class="doc-item">' +
+      '<label><input type="checkbox" class="searchCheck" checked data-name="' + d.name + '"> ' + d.name + '</label>' +
+      '<button class="btn btn-xs btn-default" onclick="previewDoc(\'' + d.name + '\')">预览</button>' +
+    '</div>';
+  });
+
+  document.getElementById('searchResultList').innerHTML = html;
+  document.getElementById('searchResults').style.display = 'block';
+}
+
+function keepSelected() {
+  var checks = document.querySelectorAll('.searchCheck:checked');
+  if (checks.length === 0) { alert('请至少选择一个文档'); return; }
+
+  var docs = [];
+  checks.forEach(function(c) { docs.push(c.getAttribute('data-name')); });
+
+  var kw = document.getElementById('keywordInput').value.trim();
+  batchId++;
+  batches.push({ id: batchId, keyword: kw, docs: docs });
+
+  // 加入素材池后，之前的锁定自动失效，需要重新确认
+  materialConfirmed = false;
+
+  renderBatches();
+  document.getElementById('searchResults').style.display = 'none';
+  document.getElementById('keywordInput').value = '';
+  showToast('已加入素材池（共 ' + batches.reduce(function(s,b){return s+b.docs.length},0) + ' 个文档），请点击"确认使用"锁定素材');
+}
+
+function renderBatches() {
+  var container = document.getElementById('finalRecall');
+  if (batches.length === 0) { container.style.display = 'none'; materialConfirmed = false; return; }
+  container.style.display = 'block';
+
+  var totalDocs = 0;
+  batches.forEach(function(b) { totalDocs += b.docs.length; });
+  document.getElementById('totalDocs').textContent = totalDocs;
+  document.getElementById('totalBatches').textContent = batches.length;
+  document.getElementById('readyDocCount').textContent = totalDocs;
+  document.getElementById('lockedDocCount').textContent = totalDocs;
+
+  // Toggle bar state
+  var barPending = document.getElementById('materialBarPending');
+  var barConfirmed = document.getElementById('materialBarConfirmed');
+  if (materialConfirmed) {
+    barPending.style.display = 'none';
+    barConfirmed.style.display = 'flex';
+  } else {
+    barPending.style.display = 'flex';
+    barConfirmed.style.display = 'none';
+  }
+
+  var html = '';
+  batches.forEach(function(b, idx) {
+    html += '<div class="batch-group">' +
+      '<div class="batch-header" onclick="toggleBatch(this)">' +
+        '<span class="arrow">▼</span> 第 ' + (idx + 1) + ' 批（' + b.docs.length + '个）— 关键词："' + b.keyword + '"' +
+      '</div>' +
+      '<div class="batch-body">';
+    b.docs.forEach(function(d) {
+      html += '<div class="doc-item">' +
+        '<span style="flex:1;font-size:13px;">' + d + '</span>' +
+        '<button class="btn btn-xs btn-default" onclick="previewDoc(\'' + d + '\')">预览</button>' +
+        '<button class="btn btn-xs btn-danger" onclick="removeDoc(' + b.id + ',\'' + d + '\')">移除</button>' +
+      '</div>';
+    });
+    html += '</div></div>';
+  });
+
+  document.getElementById('batchList').innerHTML = html;
+}
+
+function confirmMaterial() {
+  if (batches.length === 0) { alert('素材池为空，请先搜索并加入素材'); return; }
+  materialConfirmed = true;
+  renderBatches();
+  showToast('素材已锁定，可以进入 ② 选择 Skill');
+  // 滚动到 Skill 区域
+  document.getElementById('secSkill').scrollIntoView({ behavior: 'smooth' });
+}
+
+function unlockMaterial() {
+  materialConfirmed = false;
+  renderBatches();
+  showToast('素材已解除锁定，可继续添加或移除文档');
+}
+
+function clearMaterial() {
+  if (!confirm('确认清空素材池中的所有文档？')) return;
+  batches = [];
+  materialConfirmed = false;
+  renderBatches();
+  showToast('素材池已清空');
+}
+
+function toggleBatch(el) {
+  var body = el.nextElementSibling;
+  var arrow = el.querySelector('.arrow');
+  body.classList.toggle('hidden');
+  arrow.classList.toggle('collapsed');
+}
+
+function removeDoc(bid, docName) {
+  var batch = batches.find(function(b) { return b.id === bid; });
+  if (!batch) return;
+  batch.docs = batch.docs.filter(function(d) { return d !== docName; });
+  if (batch.docs.length === 0) {
+    batches = batches.filter(function(b) { return b.id !== bid; });
+  }
+  // 移除文档后素材池变了，之前锁定失效
+  materialConfirmed = false;
+  renderBatches();
+}
+
+// ===== Skill Matching =====
+function matchSkill() {
+  var input = document.getElementById('skillInput').value.trim();
+  if (!input) { alert('请输入创作需求或 @Skill'); return; }
+
+  var name = input.startsWith('@') ? input.substring(1) : '营销文案生成';
+  var conf = input.startsWith('@') ? 98 : 92;
+  var ver = (name === '营销文案生成') ? 2 : 1;
+
+  // Show match result
+  document.getElementById('skillMatchResult').innerHTML =
+    '<div class="skill-match">' +
+      '✅ 已匹配：<strong>' + name + '</strong> <span class="confidence">(置信度 ' + conf + '%)</span>' +
+      ' <a href="#" onclick="openSkillDetailModal();return false;">[查看详情]</a>' +
+    '</div>';
+
+  // Load skill into bar
+  loadSkill(name, ver);
+
+  // Auto-open skill detail modal inline
+  document.getElementById('skillDetailTitle').innerHTML = name + ' <span class="tag tag-green">V' + ver + '</span>';
+  openSkillDetailModal();
+}
+
+function popup(url, w, h) {
+  var left = (screen.width - w) / 2;
+  var top = (screen.height - h) / 2;
+  window.open(url, '_blank', 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes');
+}
+
+function openBrowseSkillModal() {
+  document.getElementById('browseSkillModal').classList.add('show');
+}
+function closeBrowseSkillModal() {
+  document.getElementById('browseSkillModal').classList.remove('show');
+}
+
+// 第一步：从浏览列表点击"选择" → 弹出 Skill 详情弹窗查看
+function selectSkill(name) {
+  currentSkillName = name;
+  currentSkillVer = 1;
+  closeBrowseSkillModal();
+  // 更新详情弹窗标题
+  document.getElementById('skillDetailTitle').innerHTML = name + ' <span class="tag tag-green">V' + currentSkillVer + '</span>';
+  document.getElementById('skillDetailModal').classList.add('show');
+}
+
+// 第二步：在详情页点"确认使用此 Skill"后，回调此函数真正加载到主页
+function loadSkill(name, ver) {
+  currentSkillName = name;
+  currentSkillVer = ver || 1;
+  document.getElementById('skillInput').value = '@' + name;
+  document.getElementById('skillMatchResult').innerHTML =
+    '<div class="skill-match">' +
+      '✅ 已匹配：<strong>' + name + '</strong> <span class="confidence">(置信度 98%)</span>' +
+      ' <a href="#" onclick="openSkillDetailModal();return false;">[查看详情]</a>' +
+    '</div>';
+  document.getElementById('skillStatusBar').style.display = 'flex';
+  document.getElementById('loadedSkillName').textContent = name;
+  var verEl = document.getElementById('loadedSkillVer');
+  verEl.style.display = 'inline-flex';
+  verEl.textContent = 'V' + currentSkillVer;
+  document.getElementById('skillDetailTitle').innerHTML = name + ' <span class="tag tag-green">V' + currentSkillVer + '</span>';
+  showToast('Skill 已加载：' + name + ' V' + currentSkillVer);
+}
+
+function filterSkills() {
+  var q = document.getElementById('skillSearchInput').value.toLowerCase();
+  document.querySelectorAll('#skillCardList .skill-card').forEach(function(card) {
+    card.style.display = card.getAttribute('data-name').toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function removeSkill() {
+  document.getElementById('skillStatusBar').style.display = 'none';
+  document.getElementById('skillMatchResult').innerHTML = '';
+  document.getElementById('skillInput').value = '';
+  currentSkillName = '';
+  showToast('Skill 已移除');
+}
+
+// ===== Generate =====
+function doGenerate() {
+  if (batches.length === 0) {
+    alert('请先搜索素材并加入素材池');
+    return;
+  }
+  if (!materialConfirmed) {
+    alert('素材尚未锁定！请先在素材池中点击"确认使用"，将素材锁定后再生成');
+    return;
+  }
+  if (!currentSkillName) {
+    alert('请先选择 Skill');
+    return;
+  }
+
+  // Simulate generation
+  document.getElementById('resultArea').style.display = 'block';
+
+  var threshold = parseInt(document.getElementById('thresholdInput').value) || 90;
+  var score = Math.floor(Math.random() * 20) + 80; // 80-99
+  var disableEval = document.getElementById('disableEval').checked;
+
+  document.getElementById('scoreDisplay').textContent = score;
+  document.getElementById('thresholdDisplay').textContent = threshold;
+
+  var header = document.getElementById('resultHeader');
+  if (!disableEval && score < threshold) {
+    header.className = 'result-header';
+    header.querySelector('.result-score').className = 'result-score warning';
+    header.querySelector('span:last-child').innerHTML = ' ⚠ 低于阈值';
+  } else {
+    header.className = 'result-header pass';
+    header.querySelector('.result-score').className = 'result-score pass';
+    header.querySelector('span:last-child').innerHTML = disableEval ? '' : ' ✅ 达标';
+  }
+
+  document.getElementById('resultContent').scrollIntoView({ behavior: 'smooth' });
+  showToast('生成完成');
+}
+
+function adjustThreshold() {
+  var inp = document.getElementById('thresholdInput');
+  var score = parseInt(document.getElementById('scoreDisplay').textContent);
+  inp.value = score;
+  doGenerate();
+}
+
+function toggleEval() {
+  var disabled = document.getElementById('disableEval').checked;
+  document.getElementById('thresholdInput').disabled = disabled;
+}
+
+function copyResult() {
+  var text = document.getElementById('resultContent').innerText;
+  navigator.clipboard.writeText(text).then(function() {
+    showToast('已复制到剪贴板');
+  });
+}
+
+function exportDoc(type) {
+  showToast('导出 ' + type.toUpperCase() + ' 文件（Demo）');
+}
+
+// ===== Skill Detail Modal =====
+function openSkillDetailModal() {
+  document.getElementById('skillDetailModal').classList.add('show');
+}
+function closeSkillDetailModal() {
+  document.getElementById('skillDetailModal').classList.remove('show');
+}
+
+function confirmUseSkill() {
+  if (!currentSkillName) {
+    currentSkillName = '营销文案生成';
+    currentSkillVer = 2;
+  }
+  loadSkill(currentSkillName, currentSkillVer);
+  closeSkillDetailModal();
+  showToast('Skill 已加载：' + currentSkillName + ' V' + currentSkillVer);
+}
+
+function toggleTree(el) {
+  var body = el.nextElementSibling;
+  var arrow = el.querySelector('.arrow');
+  if (body.classList.contains('hidden')) {
+    body.classList.remove('hidden');
+    arrow.textContent = '▼';
+  } else {
+    body.classList.add('hidden');
+    arrow.textContent = '▶';
+  }
+}
+
+function saveSkillSection(section) {
+  var toastId = section === 'SKILL.md' ? 'toastSkillMd' : 'toastRefs';
+  var toast = document.getElementById(toastId);
+  toast.style.display = 'inline';
+  setTimeout(function(){ toast.style.display = 'none'; }, 2000);
+}
+
+// ===== Document Preview =====
+function previewDoc(name) {
+  popup('doc-preview.html?name=' + encodeURIComponent(name), 800, 600);
+}
+function closeDocPreviewModal() {
+  // standalone page
+}
+
+// ===== Modal overlay click to close =====
+document.querySelectorAll('.modal-overlay').forEach(function(ov) {
+  ov.addEventListener('click', function(e) {
+    if (e.target === ov) ov.classList.remove('show');
+  });
+});
+
+// ===== Init: Show some demo search results =====
+document.getElementById('keywordInput').value = '沪深300 营销';
+</script>
+</body>
+</html>

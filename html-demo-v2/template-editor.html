@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模板编辑 — AIGC 创作中台</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; }
+
+  /* Header bar */
+  .header { background: #fff; border-bottom: 1px solid #e4e6eb; padding: 14px 24px; display: flex; align-items: center; gap: 24px; }
+  .back-btn { display: flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; color: #555; text-decoration: none; }
+  .back-btn:hover { border-color: #4f46e5; color: #4f46e5; }
+  .header-field { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .header-field label { color: #666; white-space: nowrap; }
+  .header-field input[type="text"] { padding: 7px 12px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 13px; min-width: 200px; outline: none; }
+  .header-field input:focus { border-color: #4f46e5; }
+  .header-field select { padding: 7px 12px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 13px; background: #fafafa; }
+
+  /* Main content — centered single column */
+  .container { max-width: 700px; margin: 0 auto; padding: 20px 16px; }
+
+  .section { background: #fff; border-radius: 8px; border: 1px solid #e4e6eb; padding: 20px; margin-bottom: 16px; }
+  .section-title { font-size: 14px; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .section-num { background: #4f46e5; color: #fff; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+
+  /* Search bar */
+  .search-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .search-input { flex: 1; min-width: 150px; padding: 8px 12px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 13px; outline: none; }
+  .search-input:focus { border-color: #4f46e5; }
+  .filter-btn { display: flex; align-items: center; gap: 4px; padding: 7px 12px; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; white-space: nowrap; position: relative; }
+  .filter-btn:hover { border-color: #4f46e5; }
+  .filter-btn.active { border-color: #4f46e5; background: #eef0ff; color: #4f46e5; }
+  .search-btn { padding: 8px 18px; background: #4f46e5; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .search-btn:hover { background: #4338ca; }
+
+  /* Filter dropdowns */
+  .filter-dropdown { position: absolute; top: 100%; left: 0; margin-top: 4px; background: #fff; border: 1px solid #e4e6eb; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,.1); padding: 12px 16px; display: none; z-index: 50; min-width: 200px; }
+  .filter-dropdown.show { display: block; }
+  .filter-dropdown label { display: flex; align-items: center; gap: 6px; padding: 5px 0; font-size: 13px; cursor: pointer; }
+  .filter-dropdown input[type="checkbox"] { accent-color: #4f46e5; }
+  .filter-dropdown input[type="date"] { padding: 6px 10px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 13px; width: 100%; margin: 4px 0; }
+  .filter-dropdown-actions { display: flex; gap: 8px; margin-top: 10px; justify-content: flex-end; }
+  .filter-dropdown-actions button { padding: 5px 14px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+  .btn-reset { background: #fff; border: 1px solid #d0d5dd; color: #666; }
+  .btn-confirm { background: #4f46e5; border: none; color: #fff; }
+
+  /* Source two-level */
+  .source-two-level { display: flex; gap: 12px; }
+  .source-level1 { display: flex; flex-direction: column; gap: 6px; min-width: 120px; }
+  .source-level1 label { font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 4px; }
+  .source-level1 label:hover { background: #f5f5ff; }
+  .source-level1 input[type="radio"] { accent-color: #4f46e5; }
+  .source-level2 { display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #e4e6eb; padding-left: 12px; min-width: 140px; }
+
+  /* Textareas */
+  .prompt-area { width: 100%; min-height: 120px; padding: 10px 12px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 13px; line-height: 1.6; resize: vertical; outline: none; font-family: inherit; }
+  .prompt-area:focus { border-color: #4f46e5; }
+  .prompt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .prompt-header select { padding: 6px 10px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 13px; background: #fafafa; }
+  .btn-save-small { padding: 5px 10px; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; cursor: pointer; font-size: 12px; color: #666; }
+  .btn-save-small:hover { border-color: #4f46e5; color: #4f46e5; }
+
+  /* Format two-level */
+  .format-two-level { display: flex; gap: 12px; }
+  .format-level1 { display: flex; flex-direction: column; gap: 6px; min-width: 110px; }
+  .format-level1 label { font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 4px; }
+  .format-level1 label:hover { background: #f5f5ff; }
+  .format-level1 input[type="radio"] { accent-color: #4f46e5; }
+  .format-level2 { display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #e4e6eb; padding-left: 12px; }
+
+  /* Toggles */
+  .toggles { display: flex; gap: 16px; margin: 12px 0; }
+  .toggles label { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+  .toggles input[type="checkbox"] { accent-color: #4f46e5; }
+
+  /* Action */
+  .action-row { display: flex; gap: 10px; margin-top: 16px; }
+  .btn-primary { padding: 10px 32px; background: #4f46e5; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; }
+  .btn-primary:hover { background: #4338ca; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; align-items: center; justify-content: center; z-index: 500; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: #fff; border-radius: 12px; padding: 24px; max-width: 440px; width: 90%; box-shadow: 0 8px 40px rgba(0,0,0,.2); }
+  .modal-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .modal-body { font-size: 13px; line-height: 1.7; color: #555; margin-bottom: 20px; }
+  .modal-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .modal-options label { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+  .modal-options input[type="radio"] { accent-color: #4f46e5; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .modal-actions button { padding: 8px 20px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <a href="index.html" class="back-btn">← 返回</a>
+  <div class="header-field">
+    <label>模板名称：</label>
+    <input type="text" id="templateName" value="我的标书模板">
+  </div>
+  <div class="header-field">
+    <label>归属场景：</label>
+    <select id="sceneSelect">
+      <option value="bid" selected>标书撰写</option>
+      <option value="h5">H5长图生文</option>
+      <option value="marketing">营销话术生成</option>
+      <option value="report">研报撰写</option>
+      <option value="doc">文书撰写</option>
+    </select>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="container">
+
+  <!-- ① Material Search -->
+  <div class="section">
+    <div class="section-title"><span class="section-num">1</span> 素材检索</div>
+    <div class="search-row">
+      <input type="text" class="search-input" id="searchKeyword" placeholder="🔍 输入关键词...">
+      <div style="position:relative;">
+        <button class="filter-btn" id="dateFilterBtn" onclick="toggleFilter('date')">
+          📅<span id="dateFilterLabel">时间</span> ▾
+        </button>
+        <div class="filter-dropdown" id="dateDropdown">
+          <label>开始日期</label>
+          <input type="date" id="dateStart">
+          <label>结束日期</label>
+          <input type="date" id="dateEnd">
+          <div class="filter-dropdown-actions">
+            <button class="btn-reset" onclick="resetDateFilter()">重置</button>
+            <button class="btn-confirm" onclick="applyDateFilter()">确定</button>
+          </div>
+        </div>
+      </div>
+      <div style="position:relative;">
+        <button class="filter-btn" id="typeFilterBtn" onclick="toggleFilter('type')">
+          📄<span id="typeFilterLabel">类型</span> ▾
+        </button>
+        <div class="filter-dropdown" id="typeDropdown">
+          <label><input type="checkbox" class="type-cb" value="DOC"> DOC</label>
+          <label><input type="checkbox" class="type-cb" value="DOCX"> DOCX</label>
+          <label><input type="checkbox" class="type-cb" value="PDF"> PDF</label>
+          <label><input type="checkbox" class="type-cb" value="PPTX"> PPTX</label>
+          <label><input type="checkbox" class="type-cb" value="TXT"> TXT</label>
+          <label><input type="checkbox" class="type-cb" value="XLSX"> XLSX</label>
+          <div class="filter-dropdown-actions">
+            <button class="btn-reset" onclick="resetTypeFilter()">重置</button>
+            <button class="btn-confirm" onclick="applyTypeFilter()">确定</button>
+          </div>
+        </div>
+      </div>
+      <div style="position:relative;">
+        <button class="filter-btn" id="sourceFilterBtn" onclick="toggleFilter('source')">
+          📁<span id="sourceFilterLabel">召回来源</span> ▾
+        </button>
+        <div class="filter-dropdown" id="sourceDropdown" style="width:340px;">
+          <div class="source-two-level">
+            <div class="source-level1">
+              <label><input type="radio" name="sourceLevel1" value="all" checked onchange="updateSourceLevel2('all')"> 全部来源</label>
+              <label><input type="radio" name="sourceLevel1" value="kb" onchange="updateSourceLevel2('kb')"> 知识库 →</label>
+              <label><input type="radio" name="sourceLevel1" value="biz" onchange="updateSourceLevel2('biz')"> 业务系统 →</label>
+            </div>
+            <div class="source-level2" id="sourceLevel2"></div>
+          </div>
+          <div class="filter-dropdown-actions">
+            <button class="btn-reset" onclick="resetSourceFilter()">重置</button>
+            <button class="btn-confirm" onclick="applySourceFilter()">确定</button>
+          </div>
+        </div>
+      </div>
+      <button class="search-btn">搜索</button>
+    </div>
+  </div>
+
+  <!-- ② Prompt & Output Format -->
+  <div class="section">
+    <div class="section-title"><span class="section-num">2</span> 提示词 & 输出格式</div>
+
+    <div class="prompt-header">
+      <select id="contentTemplate">
+        <option value="">内容模板 ▾</option>
+        <option value="bid-general" selected>标书撰写·通用内容</option>
+        <option value="bid-tech">标书撰写·技术方案</option>
+        <option value="bid-biz">标书撰写·商务方案</option>
+      </select>
+      <button class="btn-save-small" onclick="alert('内容提示词已保存')">💾 保存</button>
+    </div>
+    <textarea class="prompt-area" id="contentPrompt" placeholder="选场景自动填入，或手动输入...">请基于选中的标书素材，撰写一份专业的技术标书，包含项目概述、技术方案、实施计划和报价说明...</textarea>
+
+    <div class="prompt-header" style="margin-top:16px;">
+      <div style="position:relative;">
+        <button class="filter-btn" id="formatFilterBtn" onclick="toggleFilter('format')">
+          <span id="formatFilterLabel">格式模板</span> ▾
+        </button>
+        <div class="filter-dropdown" id="formatDropdown" style="width:360px;">
+          <div class="format-two-level">
+            <div class="format-level1">
+              <label><input type="radio" name="formatLevel1" value="h5" onchange="updateFormatLevel2('h5')"> H5长图生文 →</label>
+              <label><input type="radio" name="formatLevel1" value="bid" checked onchange="updateFormatLevel2('bid')"> 标书撰写 →</label>
+              <label><input type="radio" name="formatLevel1" value="report" onchange="updateFormatLevel2('report')"> 研报撰写 →</label>
+              <label><input type="radio" name="formatLevel1" value="poster" onchange="updateFormatLevel2('poster')"> 海报文案 →</label>
+            </div>
+            <div class="format-level2" id="formatLevel2">
+              <label><input type="checkbox" class="format-cb" value="bid-tech" checked> 技术标格式</label>
+              <label><input type="checkbox" class="format-cb" value="bid-biz"> 商务标格式</label>
+              <label><input type="checkbox" class="format-cb" value="bid-simple"> 简易标格式</label>
+            </div>
+          </div>
+          <div class="filter-dropdown-actions">
+            <button class="btn-reset" onclick="resetFormatFilter()">重置</button>
+            <button class="btn-confirm" onclick="applyFormatFilter()">确定</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn-save-small" onclick="alert('输出格式已保存')">💾 保存</button>
+    </div>
+    <textarea class="prompt-area" id="formatPrompt" style="margin-top:8px; min-height:100px;" placeholder="输出格式要求...">一、项目概述
+二、技术方案
+三、实施计划
+四、报价说明</textarea>
+
+    <div class="toggles">
+      <label><input type="checkbox" id="webSearch"> 联网搜索</label>
+      <label><input type="checkbox" id="deepThink"> 深度思考</label>
+    </div>
+  </div>
+
+  <!-- Save -->
+  <div class="action-row">
+    <button class="btn-primary" onclick="openSaveModal()">保存完整模板</button>
+  </div>
+</div>
+
+<!-- Save Modal (version conflict) -->
+<div class="modal-overlay" id="saveModal">
+  <div class="modal">
+    <div class="modal-title">模板"<span id="modalTemplateName">我的标书模板</span>"已被修改</div>
+    <div class="modal-options">
+      <label><input type="radio" name="saveMode" value="overwrite"> 覆盖原版本 (V1)</label>
+      <label><input type="radio" name="saveMode" value="new" checked> 另存为新模板</label>
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="font-size:13px;color:#666;">模板名称：</label>
+      <input type="text" id="newTemplateName" value="我的标书模板_V2" style="padding:7px 10px;border:1px solid #d0d5dd;border-radius:6px;font-size:13px;width:100%;margin-top:4px;">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-reset" onclick="closeModal('saveModal')">取消</button>
+      <button class="btn-primary" onclick="confirmSave()">确认保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Save success -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal">
+    <div class="modal-title" style="color:#22c55e;">✓ 模板已保存</div>
+    <div class="modal-body">模板"<span id="savedName">我的标书模板_V2</span>"已成功保存，返回主页后可在顶部"自定义模板"中查看。</div>
+    <div class="modal-actions">
+      <a href="index.html" class="btn-primary" style="text-decoration:none;display:inline-block;">返回主页</a>
+      <button class="btn-reset" onclick="closeModal('successModal')">继续编辑</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Close dropdowns on outside click
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.filter-btn') && !e.target.closest('.filter-dropdown')) {
+    document.querySelectorAll('.filter-dropdown.show').forEach(d => d.classList.remove('show'));
+  }
+});
+
+// Filter toggles
+function toggleFilter(type) {
+  const dropdowns = { date: 'dateDropdown', type: 'typeDropdown', source: 'sourceDropdown', format: 'formatDropdown' };
+  const target = document.getElementById(dropdowns[type]);
+  const isOpen = target.classList.contains('show');
+  Object.values(dropdowns).forEach(id => document.getElementById(id).classList.remove('show'));
+  if (!isOpen) target.classList.add('show');
+}
+
+// Date filter
+function applyDateFilter() {
+  const start = document.getElementById('dateStart').value;
+  const end = document.getElementById('dateEnd').value;
+  if (start && end) {
+    document.getElementById('dateFilterLabel').textContent = start === end ? start : start + ' ~ ' + end.slice(5);
+    document.getElementById('dateFilterBtn').classList.add('active');
+  }
+  document.getElementById('dateDropdown').classList.remove('show');
+}
+function resetDateFilter() {
+  document.getElementById('dateStart').value = '';
+  document.getElementById('dateEnd').value = '';
+  document.getElementById('dateFilterLabel').textContent = '时间';
+  document.getElementById('dateFilterBtn').classList.remove('active');
+}
+
+// Type filter
+function applyTypeFilter() {
+  const checked = [...document.querySelectorAll('.type-cb:checked')].map(cb => cb.value);
+  document.getElementById('typeFilterLabel').textContent = (checked.length === 0 || checked.length === 6) ? '类型' : checked.join(', ');
+  document.getElementById('typeFilterBtn').classList.toggle('active', checked.length > 0 && checked.length < 6);
+  document.getElementById('typeDropdown').classList.remove('show');
+}
+function resetTypeFilter() {
+  document.querySelectorAll('.type-cb').forEach(cb => cb.checked = false);
+  document.getElementById('typeFilterLabel').textContent = '类型';
+  document.getElementById('typeFilterBtn').classList.remove('active');
+}
+
+// Source filter
+function updateSourceLevel2(type) {
+  const level2 = document.getElementById('sourceLevel2');
+  if (type === 'all') {
+    level2.innerHTML = '<label style="color:#999;font-size:12px;">(选择全部来源)</label>';
+  } else if (type === 'kb') {
+    level2.innerHTML = `<label><input type="checkbox" class="source-cb" value="all-kb" checked> 全部知识库</label>
+      <label><input type="checkbox" class="source-cb" value="bid-lib" checked> 标书素材库</label>
+      <label><input type="checkbox" class="source-cb" value="product-lib"> 产品文档库</label>
+      <label><input type="checkbox" class="source-cb" value="compliance-lib"> 合规资料库</label>`;
+  } else if (type === 'biz') {
+    level2.innerHTML = `<label><input type="checkbox" class="source-cb" value="all-biz" checked> 全部业务系统</label>
+      <label><input type="checkbox" class="source-cb" value="hotlist"> 热点榜单</label>
+      <label><input type="checkbox" class="source-cb" value="ind-db"> 行业数据库</label>`;
+  }
+}
+function applySourceFilter() {
+  const level1 = document.querySelector('input[name="sourceLevel1"]:checked').value;
+  const hasData = level1 !== 'all';
+  document.getElementById('sourceFilterLabel').textContent = hasData ? (level1 === 'kb' ? '知识库' : '业务系统') : '召回来源';
+  document.getElementById('sourceFilterBtn').classList.toggle('active', hasData);
+  document.getElementById('sourceDropdown').classList.remove('show');
+}
+function resetSourceFilter() {
+  document.querySelector('input[name="sourceLevel1"][value="all"]').checked = true;
+  updateSourceLevel2('all');
+  document.getElementById('sourceFilterLabel').textContent = '召回来源';
+  document.getElementById('sourceFilterBtn').classList.remove('active');
+}
+
+// Format filter
+function updateFormatLevel2(type) {
+  const level2 = document.getElementById('formatLevel2');
+  const opts = {
+    h5: ['节日热点', '政策解读', '产品发布', '活动推广'],
+    bid: ['技术标格式', '商务标格式', '简易标格式'],
+    report: ['深度研报', '行业简报', '公司点评'],
+    poster: ['产品海报', '活动海报', '品牌海报']
+  };
+  const items = opts[type] || opts.bid;
+  level2.innerHTML = items.map((o, i) =>
+    `<label><input type="checkbox" class="format-cb" value="${type}-${i}" ${i===0?'checked':''}> ${o}</label>`
+  ).join('');
+}
+function applyFormatFilter() {
+  const level1 = document.querySelector('input[name="formatLevel1"]:checked').value;
+  const checked = [...document.querySelectorAll('.format-cb:checked')];
+  const names = { h5: 'H5', bid: '标书', report: '研报', poster: '海报' };
+  document.getElementById('formatFilterLabel').textContent = names[level1] + (checked.length > 0 ? '·' + checked[0].parentElement.textContent.trim() : '');
+  document.getElementById('formatFilterBtn').classList.add('active');
+  document.getElementById('formatDropdown').classList.remove('show');
+}
+function resetFormatFilter() {
+  document.getElementById('formatFilterLabel').textContent = '格式模板';
+  document.getElementById('formatFilterBtn').classList.remove('active');
+}
+
+// Save modals
+function openSaveModal() {
+  document.getElementById('modalTemplateName').textContent = document.getElementById('templateName').value || '我的标书模板';
+  document.getElementById('saveModal').classList.add('show');
+}
+function confirmSave() {
+  const mode = document.querySelector('input[name="saveMode"]:checked').value;
+  document.getElementById('saveModal').classList.remove('show');
+  if (mode === 'new') {
+    document.getElementById('savedName').textContent = document.getElementById('newTemplateName').value || '我的标书模板_V2';
+    document.getElementById('successModal').classList.add('show');
+  } else {
+    alert('已覆盖原版本');
+  }
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+// Scene change auto-fill
+document.getElementById('sceneSelect').addEventListener('change', function() {
+  const presets = {
+    bid: { keyword: '营销素材', content: '请基于选中的标书素材，撰写一份专业的技术标书...', format: '一、项目概述\n二、技术方案\n三、实施计划\n四、报价说明' },
+    h5: { keyword: '基金产品', content: '基于选中的产品素材，生成 H5 长图正文，突出产品亮点和投资价值...', format: '标题：【热点标题】\n深度解读：\n产业链上游：\n产业链中游：\n产业链下游：\n推荐产品 + 推荐理由' },
+    marketing: { keyword: '周报', content: '根据选中的周报内容，提炼关键观点并生成对应的营销话术...', format: '核心观点：\n话术建议：\n适用渠道：' }
+  };
+  const p = presets[this.value];
+  if (p) {
+    document.getElementById('searchKeyword').value = p.keyword;
+    document.getElementById('contentPrompt').value = p.content;
+    document.getElementById('formatPrompt').value = p.format;
+  }
+});
+
+// Init
+updateSourceLevel2('all');
+</script>
+
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生成详情</title>
+<link rel="stylesheet" href="../shared/styles.css">
+<style>body{background:#fff;padding:24px;height:auto;overflow:auto;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+h2{font-size:18px;margin-bottom:16px;color:#1a1a2e}
+.meta{font-size:13px;color:#6b7280;margin-bottom:16px}
+.batch-group{margin-bottom:10px}
+.batch-header{padding:6px 10px;background:#f3f4f6;border-radius:4px;font-size:13px;font-weight:500}
+.batch-body{padding-left:12px;padding-top:4px}
+.batch-body .doc{padding:3px 0;font-size:12px;color:#6b7280}
+.result-card{border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;margin-top:12px}
+.result-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#f0fdf4;border-bottom:1px solid #bbf7d0}
+.result-header.warn{background:#fef2f2;border-bottom-color:#fecaca}
+.result-score{font-weight:600;font-size:15px}
+.result-score.pass{color:#059669}
+.result-score.warn{color:#ef4444}
+.result-body{padding:16px;font-size:14px;line-height:1.8}
+.result-body h2{font-size:16px;margin-bottom:8px}
+.source{color:#1a56db;font-size:12px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;height:34px;padding:0 14px;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn-primary{background:#1a56db;color:#fff}
+.btn-primary:hover{background:#1e40af}
+.btn-default{background:#fff;color:#374151;border:1px solid #d1d5db}
+.btn-default:hover{background:#f9fafb}
+.footer{display:flex;gap:8px;margin-top:24px;border-top:1px solid #e5e7eb;padding-top:16px}
+.toast{position:fixed;top:20px;right:20px;background:#059669;color:#fff;padding:10px 20px;border-radius:6px;font-size:13px;z-index:2000;animation:in .3s ease,out .3s 1.7s ease forwards}
+@keyframes in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes out{from{opacity:1}to{opacity:0}}
+</style>
+</head>
+<body>
+
+<h2>生成详情</h2>
+
+<div class="meta">生成时间：2026-06-30 14:25 | 知识库：营销素材库 | Skill：营销文案生成 <span class="tag tag-green" style="font-size:10px;">V2</span> | 关键词：沪深300 营销</div>
+
+<div style="font-weight:500;font-size:13px;margin-bottom:12px;">📦 召回批次：</div>
+
+<div class="batch-group">
+  <div class="batch-header">第 1 批（3个）— 关键词："沪深300 营销"</div>
+  <div class="batch-body">
+    <div class="doc">📄 华夏沪深300ETF产品手册_v3.pdf</div>
+    <div class="doc">📄 2025Q1市场分析报告.docx</div>
+    <div class="doc">📄 同业竞品对比-2025.xlsx</div>
+  </div>
+</div>
+
+<div class="batch-group">
+  <div class="batch-header">第 2 批（1个）— 关键词："合规 风险"</div>
+  <div class="batch-body">
+    <div class="doc">📄 营销合规审查要点.pdf</div>
+  </div>
+</div>
+
+<div style="font-weight:500;font-size:13px;margin:16px 0 8px;">📝 生成结果：</div>
+
+<div class="result-card">
+  <div class="result-header">
+    <span>AI 评分：<span class="result-score pass">92</span> / 阈值：90 ✅ 达标</span>
+  </div>
+  <div class="result-body">
+    <h2>华夏沪深300ETF：稳健之选</h2>
+    <p class="source">源: 华夏沪深300ETF产品手册_v3.pdf</p>
+    <p>在当前震荡市中，沪深300ETF凭借其广泛的行业覆盖和低波动特性，成为投资者稳健资产配置的重要选择。</p>
+    <p>该产品紧密跟踪沪深300指数，涵盖消费、金融、科技等核心赛道，兼具成长性与防御性。相比主动管理型基金，ETF费率更低、持仓更透明，是参与A股核心资产的理想工具。</p>
+    <p>建议投资者根据自身风险偏好，适当配置10%-20%的资产于沪深300ETF，以实现组合的稳健增长。</p>
+    <p style="color:#ef4444;font-weight:500;margin-top:12px;">⚠ 风险提示：基金有风险，投资需谨慎。过往业绩不预示未来表现，投资者应根据自身情况审慎决策。</p>
+  </div>
+</div>
+
+<div class="footer">
+  <button class="btn btn-default" onclick="copyContent()">复制</button>
+  <button class="btn btn-default" onclick="exportContent('word')">导出 Word</button>
+  <button class="btn btn-default" onclick="exportContent('pdf')">导出 PDF</button>
+  <button class="btn btn-default" onclick="window.close()">关闭</button>
+</div>
+
+<script>
+function copyContent(){
+  navigator.clipboard.writeText(document.querySelector('.result-body').innerText).then(function(){
+    toast('已复制到剪贴板')
+  })
+}
+function exportContent(type){
+  toast('导出 '+type.toUpperCase()+' 文件（Demo）')
+}
+function toast(msg){
+  var t=document.createElement('div');
+  t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(function(){t.remove()},2000)
+}
+</script>
+</body>
+</html>

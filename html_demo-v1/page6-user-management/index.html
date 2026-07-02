@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIGC 创作中心 — 用户/部门管理</title>
+<link rel="stylesheet" href="../shared/styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-logo">AIGC 创作中心</div>
+    <div class="header-right">
+      <span class="header-dept">华夏财富</span>
+      <div class="header-avatar" title="管理员">张</div>
+    </div>
+  </header>
+
+  <div class="body">
+    <nav class="sidebar">
+      <div class="sidebar-section">功能</div>
+      <a class="sidebar-item" href="../page1-workbench/index.html"><span class="dot"></span> 创作</a>
+      <a class="sidebar-item" href="../page2-skill-management/index.html"><span class="dot"></span> Skill</a>
+      <a class="sidebar-item" href="../page3-knowledge-base/index.html"><span class="dot"></span> 知识库</a>
+      <a class="sidebar-item" href="../page4-permission/index.html"><span class="dot"></span> 权限</a>
+      <a class="sidebar-item" href="../page5-history/index.html"><span class="dot"></span> 历史</a>
+      <a class="sidebar-item active" href="../page6-user-management/index.html"><span class="dot"></span> 用户</a>
+    </nav>
+
+    <main class="main">
+      <!-- 用户管理 -->
+      <section class="section">
+        <div class="section-title">── 用户管理 ──</div>
+        <div class="search-row" style="margin-bottom:12px;">
+          <input type="text" placeholder="搜索用户..." id="userSearch" oninput="filterUserTable()" style="flex:0 0 200px;">
+          <span style="flex:1;"></span>
+          <button class="btn btn-primary btn-sm" onclick="openUserModal('new')">+ 添加用户</button>
+        </div>
+        <table class="data-table" id="userTable">
+          <thead>
+            <tr><th>姓名</th><th>工号</th><th>部门</th><th>角色</th><th>操作</th></tr>
+          </thead>
+          <tbody id="userTableBody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 部门管理 -->
+      <section class="section">
+        <div class="section-title">── 部门管理 ──</div>
+        <div class="search-row" style="margin-bottom:12px;">
+          <span style="flex:1;"></span>
+          <button class="btn btn-primary btn-sm" onclick="openDeptModal('new')">+ 新增部门</button>
+        </div>
+        <table class="data-table" id="deptTable">
+          <thead>
+            <tr><th>部门名称</th><th>成员数</th><th>操作</th></tr>
+          </thead>
+          <tbody id="deptTableBody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ===== Modal: 添加/编辑用户 ===== -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3 id="userModalTitle">添加用户</h3>
+      <button class="modal-close" onclick="closeUserModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>姓名</label>
+          <input type="text" id="userName">
+        </div>
+        <div class="form-group">
+          <label>工号</label>
+          <input type="text" id="userId">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>部门</label>
+        <select id="userDept">
+          <option>华夏财富</option>
+          <option>机构销售</option>
+          <option>市场部</option>
+          <option>基金运营</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>角色</label>
+        <select id="userRole">
+          <option>成员</option>
+          <option>管理员</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="saveUser()">保存</button>
+      <button class="btn btn-default" onclick="closeUserModal()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: 新增/编辑部门 ===== -->
+<div class="modal-overlay" id="deptModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3 id="deptModalTitle">新增部门</h3>
+      <button class="modal-close" onclick="closeDeptModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>部门名称</label>
+        <input type="text" id="deptName">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="saveDept()">保存</button>
+      <button class="btn btn-default" onclick="closeDeptModal()">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Data =====
+var users = [
+  { name: '张三', id: 'HF001', dept: '华夏财富', role: '管理员' },
+  { name: '李四', id: 'HF002', dept: '华夏财富', role: '成员' },
+  { name: '王五', id: 'JG001', dept: '机构销售', role: '成员' },
+  { name: '赵六', id: 'SC001', dept: '市场部', role: '管理员' },
+  { name: '钱七', id: 'YY001', dept: '基金运营', role: '成员' }
+];
+var depts = [
+  { name: '华夏财富', count: 15 },
+  { name: '机构销售', count: 8 },
+  { name: '市场部', count: 12 },
+  { name: '基金运营', count: 5 }
+];
+var userEditMode = 'new';
+var userEditName = '';
+var deptEditMode = 'new';
+var deptEditName = '';
+
+// ===== User Table =====
+function renderUserTable(filter) {
+  filter = (filter || '').toLowerCase();
+  var html = '';
+  users.forEach(function(u) {
+    if (filter && !u.name.toLowerCase().includes(filter) && !u.dept.toLowerCase().includes(filter)) return;
+    html += '<tr>' +
+      '<td>' + u.name + '</td>' +
+      '<td>' + u.id + '</td>' +
+      '<td><span class="tag tag-gray">' + u.dept + '</span></td>' +
+      '<td>' + (u.role === '管理员' ? '<span class="tag tag-blue">管理员</span>' : '<span class="tag tag-green">成员</span>') + '</td>' +
+      '<td>' +
+        '<button class="btn btn-xs btn-default" onclick="openUserModal(\'edit\',\'' + u.name + '\')">编辑</button> ' +
+        '<button class="btn btn-xs btn-danger" onclick="deleteUser(\'' + u.name + '\')">删除</button>' +
+      '</td>' +
+    '</tr>';
+  });
+  document.getElementById('userTableBody').innerHTML = html || '<tr><td colspan="5" class="empty-state">暂无用户</td></tr>';
+}
+
+function filterUserTable() {
+  renderUserTable(document.getElementById('userSearch').value);
+}
+
+// ===== Department Table =====
+function renderDeptTable() {
+  var html = '';
+  depts.forEach(function(d) {
+    html += '<tr>' +
+      '<td>' + d.name + '</td>' +
+      '<td>' + d.count + '</td>' +
+      '<td>' +
+        '<button class="btn btn-xs btn-default" onclick="openDeptModal(\'edit\',\'' + d.name + '\')">编辑</button> ' +
+        '<button class="btn btn-xs btn-danger" onclick="deleteDept(\'' + d.name + '\')">删除</button>' +
+      '</td>' +
+    '</tr>';
+  });
+  document.getElementById('deptTableBody').innerHTML = html || '<tr><td colspan="3" class="empty-state">暂无部门</td></tr>';
+}
+
+// ===== User Modal =====
+function popup(url, w, h) {
+  var left = (screen.width - w) / 2;
+  var top = (screen.height - h) / 2;
+  window.open(url, '_blank', 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes');
+}
+
+function openUserModal(mode, userName) {
+  popup('user-edit.html', 500, 420);
+}
+function closeUserModal() { /* standalone page */ }
+
+function saveUser() {
+  var name = document.getElementById('userName').value.trim();
+  var id = document.getElementById('userId').value.trim();
+  var dept = document.getElementById('userDept').value;
+  var role = document.getElementById('userRole').value;
+  if (!name || !id) { alert('请填写姓名和工号'); return; }
+
+  if (userEditMode === 'new') {
+    users.push({ name: name, id: id, dept: dept, role: role });
+    // Update dept count
+    var d = depts.find(function(x) { return x.name === dept; });
+    if (d) d.count++;
+  } else {
+    var u = users.find(function(x) { return x.name === userEditName; });
+    if (u) {
+      // Update old dept count
+      var oldDept = depts.find(function(x) { return x.name === u.dept; });
+      if (oldDept) oldDept.count--;
+      u.name = name; u.id = id; u.dept = dept; u.role = role;
+      var newDept = depts.find(function(x) { return x.name === dept; });
+      if (newDept) newDept.count++;
+    }
+  }
+  closeUserModal();
+  renderUserTable();
+  renderDeptTable();
+  showToast('用户保存成功');
+}
+
+function deleteUser(name) {
+  if (!confirm('确认删除用户 "' + name + '"？')) return;
+  var u = users.find(function(x) { return x.name === name; });
+  if (u) {
+    var d = depts.find(function(x) { return x.name === u.dept; });
+    if (d) d.count--;
+  }
+  users = users.filter(function(x) { return x.name !== name; });
+  renderUserTable();
+  renderDeptTable();
+  showToast('已删除');
+}
+
+// ===== Department Modal =====
+function openDeptModal(mode, deptName) {
+  popup('dept-edit.html', 450, 320);
+}
+function closeDeptModal() { /* standalone page */ }
+
+function saveDept() {
+  var name = document.getElementById('deptName').value.trim();
+  if (!name) { alert('请输入部门名称'); return; }
+
+  if (deptEditMode === 'new') {
+    depts.push({ name: name, count: 0 });
+  } else {
+    var d = depts.find(function(x) { return x.name === deptEditName; });
+    if (d) d.name = name;
+    // Also update users in this dept
+    users.forEach(function(u) {
+      if (u.dept === deptEditName) u.dept = name;
+    });
+  }
+  closeDeptModal();
+  renderDeptTable();
+  renderUserTable();
+  showToast('部门保存成功');
+}
+
+function deleteDept(name) {
+  var deptUsers = users.filter(function(u) { return u.dept === name; });
+  if (deptUsers.length > 0) {
+    if (!confirm('部门 "' + name + '" 下有 ' + deptUsers.length + ' 名成员，确认删除？')) return;
+    users = users.filter(function(u) { return u.dept !== name; });
+  }
+  depts = depts.filter(function(d) { return d.name !== name; });
+  renderDeptTable();
+  renderUserTable();
+  showToast('已删除');
+}
+
+function showToast(msg) {
+  var t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function(){ t.remove(); }, 2000);
+}
+
+// ===== Init =====
+renderUserTable();
+renderDeptTable();
+
+document.querySelectorAll('.modal-overlay').forEach(function(ov) {
+  ov.addEventListener('click', function(e) { if (e.target === ov) ov.classList.remove('show'); });
+});
+</script>
+</body>
+</html>

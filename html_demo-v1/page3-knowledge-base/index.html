@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIGC 创作中心 — 知识库管理</title>
+<link rel="stylesheet" href="../shared/styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-logo">AIGC 创作中心</div>
+    <div class="header-right">
+      <span class="header-dept">华夏财富</span>
+      <div class="header-avatar" title="管理员">张</div>
+    </div>
+  </header>
+
+  <div class="body">
+    <nav class="sidebar">
+      <div class="sidebar-section">功能</div>
+      <a class="sidebar-item" href="../page1-workbench/index.html"><span class="dot"></span> 创作</a>
+      <a class="sidebar-item" href="../page2-skill-management/index.html"><span class="dot"></span> Skill</a>
+      <a class="sidebar-item active" href="../page3-knowledge-base/index.html"><span class="dot"></span> 知识库</a>
+      <a class="sidebar-item" href="../page4-permission/index.html"><span class="dot"></span> 权限</a>
+      <a class="sidebar-item" href="../page5-history/index.html"><span class="dot"></span> 历史</a>
+      <a class="sidebar-item" href="../page6-user-management/index.html"><span class="dot"></span> 用户</a>
+    </nav>
+
+    <main class="main">
+      <div class="page-header">
+        <h2>知识库管理</h2>
+        <div class="page-actions">
+          <input type="text" placeholder="搜索知识库..." id="kbSearch" style="width:200px;height:34px;padding:0 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;outline:none;"
+            oninput="filterList()">
+          <button class="btn btn-primary" onclick="openCreateKBModal()">+ 新建知识库</button>
+        </div>
+      </div>
+
+      <div class="skill-card-list" id="kbList">
+        <!-- KB cards rendered by JS -->
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ===== Modal: 新建知识库 ===== -->
+<div class="modal-overlay" id="createKBModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3>新建知识库</h3>
+      <button class="modal-close" onclick="closeCreateKBModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>知识库名称</label>
+        <input type="text" id="newKBName" placeholder="输入知识库名称">
+      </div>
+      <div class="form-group">
+        <label>描述</label>
+        <textarea id="newKBDesc" placeholder="输入知识库描述..." style="height:80px;"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="createKB()">创建</button>
+      <button class="btn btn-default" onclick="closeCreateKBModal()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: 管理文档 ===== -->
+<div class="modal-overlay" id="manageDocModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="manageDocTitle">管理文档 — 标书素材库</h3>
+      <button class="modal-close" onclick="closeManageDocModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:12px;">
+        <button class="btn btn-sm btn-primary" onclick="simulateUpload()">+ 上传文档</button>
+      </div>
+      <table class="data-table" id="docTable">
+        <thead>
+          <tr><th>文档名称</th><th>类型</th><th>大小</th><th>上传时间</th><th>操作</th></tr>
+        </thead>
+        <tbody id="docTableBody">
+          <!-- Rendered by JS -->
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="closeManageDocModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Data =====
+var kbs = [
+  { name: '标书素材库', desc: '各类标书模板与参考案例', docCount: 12, date: '2026-05-10', docs: [
+    { name: '标书模板-信息技术类.docx', type: 'docx', size: '2.3MB', date: '2026-05-10' },
+    { name: '标书参考案例-金融行业.pdf', type: 'pdf', size: '5.1MB', date: '2026-05-11' },
+    { name: '商务条款模板库.xlsx', type: 'xlsx', size: '1.2MB', date: '2026-05-12' },
+    { name: '技术方案模板V2.docx', type: 'docx', size: '3.4MB', date: '2026-05-15' }
+  ]},
+  { name: '营销素材库', desc: '基金产品营销相关素材', docCount: 28, date: '2026-05-12', docs: [
+    { name: '华夏沪深300ETF产品手册_v3.pdf', type: 'pdf', size: '8.1MB', date: '2026-06-01' },
+    { name: '2025Q1市场分析报告.docx', type: 'docx', size: '4.2MB', date: '2026-06-05' },
+    { name: '同业竞品对比-2025.xlsx', type: 'xlsx', size: '2.5MB', date: '2026-06-08' },
+    { name: '营销合规审查要点.pdf', type: 'pdf', size: '1.8MB', date: '2026-06-10' }
+  ]},
+  { name: '投教素材库', desc: '投资者教育相关资料', docCount: 8, date: '2026-05-18', docs: [
+    { name: '基金投资入门指南.pdf', type: 'pdf', size: '3.2MB', date: '2026-05-18' },
+    { name: '定投策略科普文章.docx', type: 'docx', size: '1.1MB', date: '2026-05-20' }
+  ]}
+];
+var currentKB = null;
+
+function renderList() {
+  var html = '';
+  kbs.forEach(function(kb) {
+    html += '<div class="kb-card" data-name="' + kb.name + '">' +
+      '<div class="kb-card-info">' +
+        '<div class="kb-card-title">📁 ' + kb.name + ' <span class="badge badge-blue" style="font-size:10px;">' + kb.docCount + '个文档</span></div>' +
+        '<div class="kb-card-desc">描述：' + kb.desc + '</div>' +
+        '<div class="kb-card-meta">创建于 ' + kb.date + '</div>' +
+      '</div>' +
+      '<div class="kb-card-actions">' +
+        '<button class="btn btn-sm btn-default" onclick="openManageDocModal(\'' + kb.name + '\')">管理文档</button>' +
+        '<button class="btn btn-sm btn-danger" onclick="deleteKB(\'' + kb.name + '\')">删除</button>' +
+      '</div>' +
+    '</div>';
+  });
+  document.getElementById('kbList').innerHTML = html || '<div class="empty-state">暂无知识库</div>';
+}
+
+function filterList() {
+  var q = document.getElementById('kbSearch').value.toLowerCase();
+  document.querySelectorAll('#kbList .kb-card').forEach(function(card) {
+    card.style.display = card.getAttribute('data-name').toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// ===== Create KB Modal =====
+function popup(url, w, h) {
+  var left = (screen.width - w) / 2;
+  var top = (screen.height - h) / 2;
+  window.open(url, '_blank', 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes');
+}
+function openCreateKBModal() { popup('kb-create.html', 500, 420); }
+function closeCreateKBModal() { /* standalone page */ }
+function createKB() {
+  var name = document.getElementById('newKBName').value.trim();
+  var desc = document.getElementById('newKBDesc').value.trim();
+  if (!name) { alert('请输入知识库名称'); return; }
+  kbs.push({ name: name, desc: desc, docCount: 0, date: new Date().toISOString().slice(0,10), docs: [] });
+  document.getElementById('newKBName').value = '';
+  document.getElementById('newKBDesc').value = '';
+  closeCreateKBModal();
+  renderList();
+  showToast('知识库创建成功');
+}
+
+function deleteKB(name) {
+  if (!confirm('确认删除知识库 "' + name + '"？所有文档将被移除。')) return;
+  kbs = kbs.filter(function(kb) { return kb.name !== name; });
+  renderList();
+  showToast('已删除');
+}
+
+// ===== Manage Docs Modal =====
+function openManageDocModal(kbName) {
+  popup('kb-manage-docs.html', 780, 520);
+}
+function closeManageDocModal() { /* standalone page */ }
+
+function removeDoc(idx) {
+  if (!currentKB) return;
+  if (!confirm('确认删除此文档？')) return;
+  currentKB.docs.splice(idx, 1);
+  currentKB.docCount = currentKB.docs.length;
+  var kbName = currentKB.name;
+  openManageDocModal(kbName);
+  renderList();
+  showToast('文档已删除');
+}
+
+function simulateUpload() {
+  if (!currentKB) return;
+  var fakeDoc = { name: '新上传文档_' + (currentKB.docs.length + 1) + '.pdf', type: 'pdf', size: '1.5MB', date: new Date().toISOString().slice(0,10) };
+  currentKB.docs.push(fakeDoc);
+  currentKB.docCount = currentKB.docs.length;
+  openManageDocModal(currentKB.name);
+  renderList();
+  showToast('文档上传成功');
+}
+
+function showToast(msg) {
+  var t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function(){ t.remove(); }, 2000);
+}
+
+// ===== Init =====
+renderList();
+
+document.querySelectorAll('.modal-overlay').forEach(function(ov) {
+  ov.addEventListener('click', function(e) { if (e.target === ov) ov.classList.remove('show'); });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIGC 创作中心 — 权限管理</title>
+<link rel="stylesheet" href="../shared/styles.css">
+<style>
+  .perm-save-bar { display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-logo">AIGC 创作中心</div>
+    <div class="header-right">
+      <span class="header-dept">华夏财富</span>
+      <div class="header-avatar" title="管理员">张</div>
+    </div>
+  </header>
+
+  <div class="body">
+    <nav class="sidebar">
+      <div class="sidebar-section">功能</div>
+      <a class="sidebar-item" href="../page1-workbench/index.html"><span class="dot"></span> 创作</a>
+      <a class="sidebar-item" href="../page2-skill-management/index.html"><span class="dot"></span> Skill</a>
+      <a class="sidebar-item" href="../page3-knowledge-base/index.html"><span class="dot"></span> 知识库</a>
+      <a class="sidebar-item active" href="../page4-permission/index.html"><span class="dot"></span> 权限</a>
+      <a class="sidebar-item" href="../page5-history/index.html"><span class="dot"></span> 历史</a>
+      <a class="sidebar-item" href="../page6-user-management/index.html"><span class="dot"></span> 用户</a>
+    </nav>
+
+    <main class="main">
+      <h2 style="margin-bottom:20px;font-size:18px;font-weight:600;">权限管理</h2>
+
+      <!-- 知识库权限矩阵 -->
+      <section class="section">
+        <div class="matrix-section" style="margin-bottom:0;">
+          <div class="matrix-title">── 知识库权限 ──</div>
+          <table class="matrix-table" id="kbPermTable">
+            <thead>
+              <tr>
+                <th style="min-width:120px;"></th>
+                <th>华夏财富</th>
+                <th>机构销售</th>
+                <th>市场部</th>
+                <th>基金运营</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>标书素材库</td>
+                <td><input type="checkbox" checked data-kb="标书素材库" data-dept="华夏财富"></td>
+                <td><input type="checkbox" checked data-kb="标书素材库" data-dept="机构销售"></td>
+                <td><input type="checkbox" data-kb="标书素材库" data-dept="市场部"></td>
+                <td><input type="checkbox" data-kb="标书素材库" data-dept="基金运营"></td>
+              </tr>
+              <tr>
+                <td>营销素材库</td>
+                <td><input type="checkbox" checked data-kb="营销素材库" data-dept="华夏财富"></td>
+                <td><input type="checkbox" checked data-kb="营销素材库" data-dept="机构销售"></td>
+                <td><input type="checkbox" checked data-kb="营销素材库" data-dept="市场部"></td>
+                <td><input type="checkbox" checked data-kb="营销素材库" data-dept="基金运营"></td>
+              </tr>
+              <tr>
+                <td>投教素材库</td>
+                <td><input type="checkbox" checked data-kb="投教素材库" data-dept="华夏财富"></td>
+                <td><input type="checkbox" data-kb="投教素材库" data-dept="机构销售"></td>
+                <td><input type="checkbox" checked data-kb="投教素材库" data-dept="市场部"></td>
+                <td><input type="checkbox" data-kb="投教素材库" data-dept="基金运营"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Skill 权限矩阵 -->
+      <section class="section">
+        <div class="matrix-section" style="margin-bottom:0;">
+          <div class="matrix-title">── Skill 权限 ──</div>
+          <table class="matrix-table" id="skillPermTable">
+            <thead>
+              <tr>
+                <th style="min-width:120px;"></th>
+                <th>华夏财富</th>
+                <th>机构销售</th>
+                <th>市场部</th>
+                <th>基金运营</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>标书生成 <span class="tag tag-green" style="font-size:10px;">V1</span></td>
+                <td><input type="checkbox" checked data-skill="标书生成" data-dept="华夏财富"></td>
+                <td><input type="checkbox" checked data-skill="标书生成" data-dept="机构销售"></td>
+                <td><input type="checkbox" data-skill="标书生成" data-dept="市场部"></td>
+                <td><input type="checkbox" data-skill="标书生成" data-dept="基金运营"></td>
+              </tr>
+              <tr>
+                <td>营销文案生成 <span class="tag tag-green" style="font-size:10px;">V2</span></td>
+                <td><input type="checkbox" checked data-skill="营销文案生成" data-dept="华夏财富"></td>
+                <td><input type="checkbox" checked data-skill="营销文案生成" data-dept="机构销售"></td>
+                <td><input type="checkbox" checked data-skill="营销文案生成" data-dept="市场部"></td>
+                <td><input type="checkbox" checked data-skill="营销文案生成" data-dept="基金运营"></td>
+              </tr>
+              <tr>
+                <td>投教文章 <span class="tag tag-green" style="font-size:10px;">V1</span></td>
+                <td><input type="checkbox" checked data-skill="投教文章" data-dept="华夏财富"></td>
+                <td><input type="checkbox" data-skill="投教文章" data-dept="机构销售"></td>
+                <td><input type="checkbox" checked data-skill="投教文章" data-dept="市场部"></td>
+                <td><input type="checkbox" data-skill="投教文章" data-dept="基金运营"></td>
+              </tr>
+              <tr>
+                <td>合规审查 <span class="tag tag-green" style="font-size:10px;">V1</span></td>
+                <td><input type="checkbox" data-skill="合规审查" data-dept="华夏财富"></td>
+                <td><input type="checkbox" checked data-skill="合规审查" data-dept="机构销售"></td>
+                <td><input type="checkbox" data-skill="合规审查" data-dept="市场部"></td>
+                <td><input type="checkbox" checked data-skill="合规审查" data-dept="基金运营"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="perm-save-bar">
+        <button class="btn btn-primary btn-lg" onclick="savePermissions()">💾 保存修改</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+function savePermissions() {
+  // Collect KB permissions
+  var kbPerms = {};
+  document.querySelectorAll('#kbPermTable input[type="checkbox"]').forEach(function(cb) {
+    var kb = cb.getAttribute('data-kb');
+    var dept = cb.getAttribute('data-dept');
+    if (!kbPerms[kb]) kbPerms[kb] = [];
+    if (cb.checked) kbPerms[kb].push(dept);
+  });
+
+  // Collect Skill permissions
+  var skillPerms = {};
+  document.querySelectorAll('#skillPermTable input[type="checkbox"]').forEach(function(cb) {
+    var skill = cb.getAttribute('data-skill');
+    var dept = cb.getAttribute('data-dept');
+    if (!skillPerms[skill]) skillPerms[skill] = [];
+    if (cb.checked) skillPerms[skill].push(dept);
+  });
+
+  console.log('KB Permissions:', kbPerms);
+  console.log('Skill Permissions:', skillPerms);
+
+  showToast('权限修改已保存');
+}
+
+function showToast(msg) {
+  var t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function(){ t.remove(); }, 2000);
+}
+</script>
+</body>
+</html>
