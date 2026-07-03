@@ -25,13 +25,28 @@
   .section-title { font-size: 14px; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
   .section-num { background: #4f46e5; color: #fff; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
 
-  /* Search bar */
-  .search-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .search-input { flex: 1; min-width: 150px; padding: 8px 12px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 13px; outline: none; }
-  .search-input:focus { border-color: #4f46e5; }
-  .filter-btn { display: flex; align-items: center; gap: 4px; padding: 7px 12px; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; white-space: nowrap; position: relative; }
-  .filter-btn:hover { border-color: #4f46e5; }
-  .filter-btn.active { border-color: #4f46e5; background: #eef0ff; color: #4f46e5; }
+  /* Batch search */
+  .batch-row { background: #f9fafb; border: 1px solid #e4e6eb; border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; }
+  .batch-row-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .batch-row-label { font-size: 13px; font-weight: 600; color: #4f46e5; white-space: nowrap; }
+  .batch-row-actions { margin-left: auto; display: flex; gap: 6px; }
+  .batch-remove-btn { padding: 3px 8px; border: 1px solid #e0e0e0; border-radius: 4px; background: #fff; cursor: pointer; font-size: 11px; color: #999; }
+  .batch-remove-btn:hover { border-color: #e53e3e; color: #e53e3e; }
+  .batch-add-btn { padding: 3px 10px; border: 1px dashed #c4c6d0; border-radius: 4px; background: #fff; cursor: pointer; font-size: 11px; color: #888; }
+  .batch-add-btn:hover { border-color: #4f46e5; color: #4f46e5; }
+  .batch-controls-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+  .logic-select { padding: 5px 8px; border: 1px solid #d0d5dd; border-radius: 4px; font-size: 12px; background: #fff; cursor: pointer; }
+  .logic-select:focus { border-color: #4f46e5; }
+  .kw-group { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .kw-input { width: 130px; padding: 5px 8px; border: 1px solid #d0d5dd; border-radius: 4px; font-size: 12px; outline: none; }
+  .kw-input:focus { border-color: #4f46e5; }
+  .add-kw-btn { padding: 4px 10px; border: 1px dashed #c4c6d0; border-radius: 4px; background: #fff; cursor: pointer; font-size: 11px; color: #888; white-space: nowrap; }
+  .add-kw-btn:hover { border-color: #4f46e5; color: #4f46e5; }
+  .remove-kw-btn { padding: 2px 6px; border: none; border-radius: 50%; background: transparent; cursor: pointer; font-size: 14px; color: #ccc; line-height: 1; }
+  .remove-kw-btn:hover { color: #e53e3e; background: #fff0f0; }
+  .batch-filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .batch-filter-row select { padding: 5px 6px; border: 1px solid #d0d5dd; border-radius: 4px; font-size: 11px; background: #fff; cursor: pointer; max-width: 130px; }
+  .batch-filter-row select:focus { border-color: #4f46e5; }
   .search-btn { padding: 8px 18px; background: #4f46e5; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; }
   .search-btn:hover { background: #4338ca; }
 
@@ -120,60 +135,8 @@
   <!-- ① Material Search -->
   <div class="section">
     <div class="section-title"><span class="section-num">1</span> 素材检索</div>
-    <div class="search-row">
-      <input type="text" class="search-input" id="searchKeyword" placeholder="🔍 输入关键词...">
-      <div style="position:relative;">
-        <button class="filter-btn" id="dateFilterBtn" onclick="toggleFilter('date')">
-          📅<span id="dateFilterLabel">时间</span> ▾
-        </button>
-        <div class="filter-dropdown" id="dateDropdown">
-          <label>开始日期</label>
-          <input type="date" id="dateStart">
-          <label>结束日期</label>
-          <input type="date" id="dateEnd">
-          <div class="filter-dropdown-actions">
-            <button class="btn-reset" onclick="resetDateFilter()">重置</button>
-            <button class="btn-confirm" onclick="applyDateFilter()">确定</button>
-          </div>
-        </div>
-      </div>
-      <div style="position:relative;">
-        <button class="filter-btn" id="typeFilterBtn" onclick="toggleFilter('type')">
-          📄<span id="typeFilterLabel">类型</span> ▾
-        </button>
-        <div class="filter-dropdown" id="typeDropdown">
-          <label><input type="checkbox" class="type-cb" value="DOC"> DOC</label>
-          <label><input type="checkbox" class="type-cb" value="DOCX"> DOCX</label>
-          <label><input type="checkbox" class="type-cb" value="PDF"> PDF</label>
-          <label><input type="checkbox" class="type-cb" value="PPTX"> PPTX</label>
-          <label><input type="checkbox" class="type-cb" value="TXT"> TXT</label>
-          <label><input type="checkbox" class="type-cb" value="XLSX"> XLSX</label>
-          <div class="filter-dropdown-actions">
-            <button class="btn-reset" onclick="resetTypeFilter()">重置</button>
-            <button class="btn-confirm" onclick="applyTypeFilter()">确定</button>
-          </div>
-        </div>
-      </div>
-      <div style="position:relative;">
-        <button class="filter-btn" id="sourceFilterBtn" onclick="toggleFilter('source')">
-          📁<span id="sourceFilterLabel">召回来源</span> ▾
-        </button>
-        <div class="filter-dropdown" id="sourceDropdown" style="width:340px;">
-          <div class="source-two-level">
-            <div class="source-level1">
-              <label><input type="radio" name="sourceLevel1" value="all" checked onchange="updateSourceLevel2('all')"> 全部来源</label>
-              <label><input type="radio" name="sourceLevel1" value="kb" onchange="updateSourceLevel2('kb')"> 知识库 →</label>
-              <label><input type="radio" name="sourceLevel1" value="biz" onchange="updateSourceLevel2('biz')"> 业务系统 →</label>
-            </div>
-            <div class="source-level2" id="sourceLevel2"></div>
-          </div>
-          <div class="filter-dropdown-actions">
-            <button class="btn-reset" onclick="resetSourceFilter()">重置</button>
-            <button class="btn-confirm" onclick="applySourceFilter()">确定</button>
-          </div>
-        </div>
-      </div>
-      <button class="search-btn">搜索</button>
+    <div id="batchList">
+      <!-- dynamically rendered -->
     </div>
   </div>
 
@@ -270,78 +233,135 @@
 <script>
 // Close dropdowns on outside click
 document.addEventListener('click', function(e) {
-  if (!e.target.closest('.filter-btn') && !e.target.closest('.filter-dropdown')) {
-    document.querySelectorAll('.filter-dropdown.show').forEach(d => d.classList.remove('show'));
+  if (!e.target.closest('#formatFilterBtn') && !e.target.closest('#formatDropdown')) {
+    document.getElementById('formatDropdown').classList.remove('show');
   }
 });
 
-// Filter toggles
-function toggleFilter(type) {
-  const dropdowns = { date: 'dateDropdown', type: 'typeDropdown', source: 'sourceDropdown', format: 'formatDropdown' };
-  const target = document.getElementById(dropdowns[type]);
-  const isOpen = target.classList.contains('show');
-  Object.values(dropdowns).forEach(id => document.getElementById(id).classList.remove('show'));
-  if (!isOpen) target.classList.add('show');
-}
+// ===== BATCH MANAGEMENT =====
+let batches = [{ logic: 'single', keywords: [''], source: 'all', dateStart: '', dateEnd: '', types: [] }];
 
-// Date filter
-function applyDateFilter() {
-  const start = document.getElementById('dateStart').value;
-  const end = document.getElementById('dateEnd').value;
-  if (start && end) {
-    document.getElementById('dateFilterLabel').textContent = start === end ? start : start + ' ~ ' + end.slice(5);
-    document.getElementById('dateFilterBtn').classList.add('active');
+function renderAllBatches() {
+  var html = '';
+  for (var i = 0; i < batches.length; i++) {
+    html += renderBatchHTML(i, batches[i]);
   }
-  document.getElementById('dateDropdown').classList.remove('show');
-}
-function resetDateFilter() {
-  document.getElementById('dateStart').value = '';
-  document.getElementById('dateEnd').value = '';
-  document.getElementById('dateFilterLabel').textContent = '时间';
-  document.getElementById('dateFilterBtn').classList.remove('active');
+  document.getElementById('batchList').innerHTML = html;
 }
 
-// Type filter
-function applyTypeFilter() {
-  const checked = [...document.querySelectorAll('.type-cb:checked')].map(cb => cb.value);
-  document.getElementById('typeFilterLabel').textContent = (checked.length === 0 || checked.length === 6) ? '类型' : checked.join(', ');
-  document.getElementById('typeFilterBtn').classList.toggle('active', checked.length > 0 && checked.length < 6);
-  document.getElementById('typeDropdown').classList.remove('show');
-}
-function resetTypeFilter() {
-  document.querySelectorAll('.type-cb').forEach(cb => cb.checked = false);
-  document.getElementById('typeFilterLabel').textContent = '类型';
-  document.getElementById('typeFilterBtn').classList.remove('active');
-}
-
-// Source filter
-function updateSourceLevel2(type) {
-  const level2 = document.getElementById('sourceLevel2');
-  if (type === 'all') {
-    level2.innerHTML = '<label style="color:#999;font-size:12px;">(选择全部来源)</label>';
-  } else if (type === 'kb') {
-    level2.innerHTML = `<label><input type="checkbox" class="source-cb" value="all-kb" checked> 全部知识库</label>
-      <label><input type="checkbox" class="source-cb" value="bid-lib" checked> 标书素材库</label>
-      <label><input type="checkbox" class="source-cb" value="product-lib"> 产品文档库</label>
-      <label><input type="checkbox" class="source-cb" value="compliance-lib"> 合规资料库</label>`;
-  } else if (type === 'biz') {
-    level2.innerHTML = `<label><input type="checkbox" class="source-cb" value="all-biz" checked> 全部业务系统</label>
-      <label><input type="checkbox" class="source-cb" value="hotlist"> 热点榜单</label>
-      <label><input type="checkbox" class="source-cb" value="ind-db"> 行业数据库</label>`;
+function renderBatchHTML(index, config) {
+  var kwInputs = '';
+  for (var k = 0; k < config.keywords.length; k++) {
+    kwInputs += '<input type="text" class="kw-input" data-batch-index="' + index + '" data-kw-index="' + k + '" placeholder="关键词' + (k + 1) + '" value="' + escapeHTML(config.keywords[k]) + '">';
+    if (config.keywords.length > 1) {
+      kwInputs += '<button class="remove-kw-btn" onclick="removeKeyword(' + index + ',' + k + ')" title="移除关键词">&times;</button>';
+    }
   }
+  var addKwBtn = '<button class="add-kw-btn" onclick="addKeyword(' + index + ')">&plus; 添加关键词</button>';
+
+  var removeBtn = batches.length > 1 ? '<button class="batch-remove-btn" onclick="removeBatch(' + index + ')">&times; 移除</button>' : '';
+  var addBatchBtn = '<button class="batch-add-btn" onclick="addBatch(' + index + ')">&oplus; 添加批次</button>';
+
+  return '<div class="batch-row">'
+    + '<div class="batch-row-header">'
+    + '<span class="batch-row-label">批次' + (index + 1) + '</span>'
+    + '<div class="batch-row-actions">' + removeBtn + addBatchBtn + '</div>'
+    + '</div>'
+    + '<div class="batch-controls-row">'
+    + '<span style="font-size:12px;color:#888;">搜索逻辑:</span>'
+    + '<select class="logic-select" onchange="changeLogic(' + index + ', this.value)">'
+    + '<option value="single"' + (config.logic === 'single' ? ' selected' : '') + '>单独搜索</option>'
+    + '<option value="and"' + (config.logic === 'and' ? ' selected' : '') + '>同时包含</option>'
+    + '</select>'
+    + '<span style="font-size:12px;color:#888;">关键词:</span>'
+    + '<span class="kw-group">' + kwInputs + '</span>'
+    + addKwBtn
+    + '</div>'
+    + '<div class="batch-filter-row">'
+    + '<span style="font-size:11px;color:#999;">召回来源</span>'
+    + '<select onchange="updateBatchSource(' + index + ', this.value)">'
+    + '<option value="all"' + (config.source === 'all' ? ' selected' : '') + '>全部来源</option>'
+    + '<option value="kb"' + (config.source === 'kb' ? ' selected' : '') + '>知识库</option>'
+    + '<option value="biz"' + (config.source === 'biz' ? ' selected' : '') + '>业务系统</option>'
+    + '</select>'
+    + '<span style="font-size:11px;color:#999;">日期</span>'
+    + '<input type="date" style="padding:5px 6px;border:1px solid #d0d5dd;border-radius:4px;font-size:11px;width:125px;" data-batch-index="' + index + '" data-field="dateStart" value="' + (config.dateStart || '') + '">'
+    + '<input type="date" style="padding:5px 6px;border:1px solid #d0d5dd;border-radius:4px;font-size:11px;width:125px;" data-batch-index="' + index + '" data-field="dateEnd" value="' + (config.dateEnd || '') + '">'
+    + '<span style="font-size:11px;color:#999;">类型</span>'
+    + '<select onchange="updateBatchTypes(' + index + ', this.value)" style="padding:5px 6px;border:1px solid #d0d5dd;border-radius:4px;font-size:11px;background:#fff;cursor:pointer;">'
+    + '<option value=""' + (config.types.length === 0 ? ' selected' : '') + '>全部类型</option>'
+    + '<option value="DOCX,DOC"' + (config.types.includes('DOCX') ? ' selected' : '') + '>Word 文档</option>'
+    + '<option value="PDF"' + (config.types.includes('PDF') ? ' selected' : '') + '>PDF 文档</option>'
+    + '<option value="PPTX"' + (config.types.includes('PPTX') ? ' selected' : '') + '>PPT 演示</option>'
+    + '<option value="XLSX"' + (config.types.includes('XLSX') ? ' selected' : '') + '>Excel 表格</option>'
+    + '<option value="TXT"' + (config.types.includes('TXT') ? ' selected' : '') + '>文本文件</option>'
+    + '</select>'
+    + '</div>'
+    + '</div>';
 }
-function applySourceFilter() {
-  const level1 = document.querySelector('input[name="sourceLevel1"]:checked').value;
-  const hasData = level1 !== 'all';
-  document.getElementById('sourceFilterLabel').textContent = hasData ? (level1 === 'kb' ? '知识库' : '业务系统') : '召回来源';
-  document.getElementById('sourceFilterBtn').classList.toggle('active', hasData);
-  document.getElementById('sourceDropdown').classList.remove('show');
+
+function escapeHTML(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+function addBatch(afterIndex) {
+  collectBatchData(afterIndex);
+  batches.splice(afterIndex + 1, 0, { logic: 'single', keywords: [''], source: 'all', dateStart: '', dateEnd: '', types: [] });
+  renderAllBatches();
 }
-function resetSourceFilter() {
-  document.querySelector('input[name="sourceLevel1"][value="all"]').checked = true;
-  updateSourceLevel2('all');
-  document.getElementById('sourceFilterLabel').textContent = '召回来源';
-  document.getElementById('sourceFilterBtn').classList.remove('active');
+
+function removeBatch(index) {
+  if (batches.length <= 1) return;
+  batches.splice(index, 1);
+  renderAllBatches();
+}
+
+function addKeyword(batchIndex) {
+  collectBatchData(batchIndex);
+  batches[batchIndex].keywords.push('');
+  renderAllBatches();
+}
+
+function removeKeyword(batchIndex, kwIndex) {
+  collectBatchData(batchIndex);
+  if (batches[batchIndex].keywords.length <= 1) return;
+  batches[batchIndex].keywords.splice(kwIndex, 1);
+  renderAllBatches();
+}
+
+function changeLogic(batchIndex, newLogic) {
+  collectBatchData(batchIndex);
+  batches[batchIndex].logic = newLogic;
+  if (newLogic === 'single' && batches[batchIndex].keywords.length > 1) {
+    batches[batchIndex].keywords = [batches[batchIndex].keywords[0]];
+  }
+  renderAllBatches();
+}
+
+function updateBatchSource(index, value) {
+  batches[index].source = value;
+}
+
+function updateBatchTypes(index, value) {
+  batches[index].types = value ? value.split(',') : [];
+}
+
+function collectBatchData(index) {
+  var kwInputs = document.querySelectorAll('.kw-input[data-batch-index="' + index + '"]');
+  kwInputs.forEach(function(inp) {
+    var ki = parseInt(inp.dataset.kwIndex);
+    if (ki >= 0 && ki < batches[index].keywords.length) {
+      batches[index].keywords[ki] = inp.value;
+    }
+  });
+  var ds = document.querySelector('[data-batch-index="' + index + '"][data-field="dateStart"]');
+  var de = document.querySelector('[data-batch-index="' + index + '"][data-field="dateEnd"]');
+  if (ds) batches[index].dateStart = ds.value;
+  if (de) batches[index].dateEnd = de.value;
+}
+
+function collectAllBatchData() {
+  for (var i = 0; i < batches.length; i++) {
+    collectBatchData(i);
+  }
 }
 
 // Format filter
@@ -393,20 +413,32 @@ function closeModal(id) {
 // Scene change auto-fill
 document.getElementById('sceneSelect').addEventListener('change', function() {
   const presets = {
-    bid: { keyword: '营销素材', content: '请基于选中的标书素材，撰写一份专业的技术标书...', format: '一、项目概述\n二、技术方案\n三、实施计划\n四、报价说明' },
-    h5: { keyword: '基金产品', content: '基于选中的产品素材，生成 H5 长图正文，突出产品亮点和投资价值...', format: '标题：【热点标题】\n深度解读：\n产业链上游：\n产业链中游：\n产业链下游：\n推荐产品 + 推荐理由' },
-    marketing: { keyword: '周报', content: '根据选中的周报内容，提炼关键观点并生成对应的营销话术...', format: '核心观点：\n话术建议：\n适用渠道：' }
+    bid: {
+      batches: [{ logic: 'single', keywords: ['营销素材'], source: 'kb', dateStart: '2025-01-01', dateEnd: '2025-12-31', types: ['DOCX', 'PDF'] }],
+      content: '请基于选中的标书素材，撰写一份专业的技术标书...', format: '一、项目概述\n二、技术方案\n三、实施计划\n四、报价说明'
+    },
+    h5: {
+      batches: [{ logic: 'single', keywords: ['基金产品'], source: 'kb', dateStart: '2025-06-01', dateEnd: '2025-07-02', types: [] }],
+      content: '基于选中的产品素材，生成 H5 长图正文，突出产品亮点和投资价值...', format: '标题：【热点标题】\n深度解读：\n产业链上游：\n产业链中游：\n产业链下游：\n推荐产品 + 推荐理由'
+    },
+    marketing: {
+      batches: [{ logic: 'single', keywords: ['周报'], source: 'kb', dateStart: '2025-06-01', dateEnd: '2025-07-02', types: ['TXT'] }],
+      content: '根据选中的周报内容，提炼关键观点并生成对应的营销话术...', format: '核心观点：\n话术建议：\n适用渠道：'
+    }
   };
-  const p = presets[this.value];
+  var p = presets[this.value];
   if (p) {
-    document.getElementById('searchKeyword').value = p.keyword;
+    if (p.batches) {
+      batches = JSON.parse(JSON.stringify(p.batches));
+      renderAllBatches();
+    }
     document.getElementById('contentPrompt').value = p.content;
     document.getElementById('formatPrompt').value = p.format;
   }
 });
 
 // Init
-updateSourceLevel2('all');
+renderAllBatches();
 </script>
 
 </body>
