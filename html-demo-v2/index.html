@@ -367,6 +367,7 @@
 
       <div class="toggles">
         <label><input type="checkbox" id="deepThink"> 深度思考</label>
+        <label><input type="checkbox" id="webSearch"> 联网搜索</label>
       </div>
 
       <div class="action-row">
@@ -538,6 +539,7 @@ function clearFormData() {
   renderAllBatches();
   document.getElementById('contentPrompt').value = '';
   document.getElementById('deepThink').checked = false;
+  document.getElementById('webSearch').checked = false;
   document.getElementById('formatFilterLabel').textContent = '格式模板';
   document.getElementById('formatFilterBtn').classList.remove('active');
   document.getElementById('formatPrompt').value = '';
@@ -600,6 +602,7 @@ function loadCustomTemplateData(sceneId) {
   document.getElementById('formatFilterLabel').textContent = '格式模板';
   document.getElementById('formatFilterBtn').classList.remove('active');
   document.getElementById('deepThink').checked = !!d.deepThink;
+  document.getElementById('webSearch').checked = !!d.webSearch;
 }
 
 function loadPresetData(scene) {
@@ -612,7 +615,8 @@ function loadPresetData(scene) {
       contentPrompt: '请基于选中的标书素材，撰写一份专业的技术标书，包含项目概述、技术方案、实施计划和报价说明...',
       formatLabel: '标书·技术标格式',
       formatPrompt: '一、项目概述\n二、技术方案\n三、实施计划\n四、报价说明',
-      deepThink: false
+      deepThink: false,
+      webSearch: false
     },
     h5: {
       batches: [
@@ -622,7 +626,8 @@ function loadPresetData(scene) {
       contentPrompt: '基于选中的产品素材，生成 H5 长图正文，突出产品亮点和投资价值...',
       formatLabel: 'H5·产业链格式',
       formatPrompt: '热点标题：\n深度解读：\n产业链上游：\n产业链中游：\n产业链下游：\n推荐产品 + 推荐理由：',
-      deepThink: true
+      deepThink: true,
+      webSearch: false
     },
     marketing: {
       batches: [
@@ -632,7 +637,8 @@ function loadPresetData(scene) {
       contentPrompt: '根据选中的周报内容，提炼关键观点并生成对应的营销话术...',
       formatLabel: '营销话术·通用格式',
       formatPrompt: '核心观点：\n话术建议：\n适用渠道：',
-      deepThink: false
+      deepThink: false,
+      webSearch: false
     },
     hotnews: {
       batches: [
@@ -642,7 +648,8 @@ function loadPresetData(scene) {
       contentPrompt: '基于搜索到的热点新闻，生成 H5 长图正文，突出市场热点和投资机会...',
       formatLabel: 'H5·产业链格式',
       formatPrompt: '热点标题：\n深度解读：\n产业链上游：\n产业链中游：\n产业链下游：\n推荐产品 + 推荐理由：',
-      deepThink: false
+      deepThink: false,
+      webSearch: false
     }
   };
 
@@ -657,6 +664,7 @@ function loadPresetData(scene) {
   document.getElementById('formatFilterLabel').textContent = p.formatLabel || '格式模板';
   document.getElementById('formatFilterBtn').classList.toggle('active', !!p.formatLabel);
   document.getElementById('deepThink').checked = !!p.deepThink;
+  document.getElementById('webSearch').checked = !!p.webSearch;
   resetRightPanel();
   clearResults();
 }
@@ -1204,7 +1212,8 @@ function confirmSaveTemplate() {
       contentTemplate: document.getElementById('contentTemplate').value,
       contentPrompt: document.getElementById('contentPrompt').value,
       formatPrompt: document.getElementById('formatPrompt').value,
-      deepThink: document.getElementById('deepThink').checked
+      deepThink: document.getElementById('deepThink').checked,
+      webSearch: document.getElementById('webSearch').checked
     };
 
     var list = document.getElementById('customTemplateList');
