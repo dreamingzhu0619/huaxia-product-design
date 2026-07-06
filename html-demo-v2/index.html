@@ -6,7 +6,17 @@
 <title>AIGC 创作中台</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #1a1a2e; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #1a1a2e; height: 100vh; display: flex; overflow: hidden; }
+
+  /* ===== LEFT NAVIGATION ===== */
+  .nav-sidebar { width: 88px; background: #fff; border-right: 1px solid #e4e6eb; display: flex; flex-direction: column; padding: 16px 0; flex-shrink: 0; z-index: 200; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; cursor: pointer; font-size: 12px; color: #888; border-left: 3px solid transparent; transition: all .15s; text-decoration: none; }
+  .nav-item:hover { background: #f5f5ff; color: #4f46e5; }
+  .nav-item.active { color: #4f46e5; font-weight: 600; border-left-color: #4f46e5; background: #f8f8ff; }
+  .nav-item .nav-icon { font-size: 22px; }
+
+  /* ===== APP SHELL ===== */
+  .app-shell { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
 
   /* ===== TOP BAR ===== */
   .topbar { background: #fff; border-bottom: 1px solid #e4e6eb; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; z-index: 100; }
@@ -24,7 +34,6 @@
   .scene-dropdown-section { padding: 12px 16px; }
   .scene-dropdown-section + .scene-dropdown-section { border-top: 1px solid #f0f0f0; }
   .scene-dropdown-title { font-size: 12px; color: #999; margin-bottom: 8px; }
-  .scene-dropdown select { width: 100%; padding: 8px 10px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 13px; background: #fafafa; }
   .scene-option { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; cursor: pointer; border-radius: 6px; font-size: 13px; }
   .scene-option:hover { background: #f5f5ff; }
   .scene-option.selected { background: #eef0ff; color: #4f46e5; font-weight: 500; }
@@ -39,27 +48,42 @@
 
   /* ===== RESIZER ===== */
   .resizer { width: 5px; cursor: col-resize; background: #e4e6eb; flex-shrink: 0; position: relative; z-index: 10; transition: background .15s; }
-  .resizer:hover,
-  .resizer.active { background: #4f46e5; }
+  .resizer:hover, .resizer.active { background: #4f46e5; }
   .resizer::after { content: ''; position: absolute; top: 0; bottom: 0; left: -3px; right: -3px; }
+
   .section { background: #fff; margin: 10px 12px; border-radius: 8px; border: 1px solid #e4e6eb; padding: 16px; }
   .section:first-child { margin-top: 12px; }
   .section:last-child { margin-bottom: 12px; }
   .section-title { font-size: 14px; font-weight: 600; color: #1a1a2e; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
   .section-num { background: #4f46e5; color: #fff; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
 
-  /* Batch search */
-  .batch-row { background: #f9fafb; border: 1px solid #e4e6eb; border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; }
-  .batch-row-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  /* ===== SOURCE PILLS ===== */
+  .source-pills { display: inline-flex; border-radius: 6px; overflow: hidden; border: 1px solid #d0d5dd; }
+  .source-pill { padding: 5px 14px; font-size: 12px; cursor: pointer; background: #f5f5f5; color: #888; border: none; transition: all .15s; white-space: nowrap; }
+  .source-pill:first-child { border-right: 1px solid #d0d5dd; }
+  .source-pill:hover { background: #e8e8ff; }
+  .source-pill.active { background: #4f46e5; color: #fff; font-weight: 500; }
+
+  /* ===== SEARCH MODE RADIO ===== */
+  .search-mode-row { display: flex; gap: 16px; align-items: center; }
+  .search-mode-row label { font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  .search-mode-row input[type="radio"] { accent-color: #4f46e5; }
+
+  /* ===== BATCH ===== */
+  .batch-row { background: #f9fafb; border: 1px solid #e4e6eb; border-radius: 8px; padding: 14px; margin-bottom: 8px; }
+  .batch-row-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
   .batch-row-label { font-size: 13px; font-weight: 600; color: #4f46e5; white-space: nowrap; }
   .batch-row-actions { margin-left: auto; display: flex; gap: 6px; }
   .batch-remove-btn { padding: 3px 8px; border: 1px solid #e0e0e0; border-radius: 4px; background: #fff; cursor: pointer; font-size: 11px; color: #999; }
   .batch-remove-btn:hover { border-color: #e53e3e; color: #e53e3e; }
-  .batch-add-btn { padding: 3px 10px; border: 1px dashed #c4c6d0; border-radius: 4px; background: #fff; cursor: pointer; font-size: 11px; color: #888; }
+  .batch-add-btn { padding: 4px 10px; border: 1px dashed #c4c6d0; border-radius: 4px; background: #fff; cursor: pointer; font-size: 11px; color: #888; }
   .batch-add-btn:hover { border-color: #4f46e5; color: #4f46e5; }
-  .batch-controls-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
-  .logic-select { padding: 5px 8px; border: 1px solid #d0d5dd; border-radius: 4px; font-size: 12px; background: #fff; cursor: pointer; }
-  .logic-select:focus { border-color: #4f46e5; }
+  .batch-section-label { font-size: 12px; color: #888; margin-bottom: 4px; }
+  .batch-divider { border: none; border-top: 1px dashed #e4e6eb; margin: 10px 0; }
+  .batch-field-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+  .batch-field-row select { padding: 5px 6px; border: 1px solid #d0d5dd; border-radius: 4px; font-size: 11px; background: #fff; cursor: pointer; max-width: 140px; }
+  .batch-field-row select:focus { border-color: #4f46e5; }
+  .batch-field-row select:disabled { background: #f0f0f0; color: #aaa; cursor: not-allowed; }
   .kw-group { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
   .kw-input { width: 130px; padding: 5px 8px; border: 1px solid #d0d5dd; border-radius: 4px; font-size: 12px; outline: none; }
   .kw-input:focus { border-color: #4f46e5; }
@@ -67,32 +91,13 @@
   .add-kw-btn:hover { border-color: #4f46e5; color: #4f46e5; }
   .remove-kw-btn { padding: 2px 6px; border: none; border-radius: 50%; background: transparent; cursor: pointer; font-size: 14px; color: #ccc; line-height: 1; }
   .remove-kw-btn:hover { color: #e53e3e; background: #fff0f0; }
-  .batch-filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .batch-filter-row select { padding: 5px 6px; border: 1px solid #d0d5dd; border-radius: 4px; font-size: 11px; background: #fff; cursor: pointer; max-width: 130px; }
-  .batch-filter-row select:focus { border-color: #4f46e5; }
   .search-btn { padding: 8px 18px; background: #4f46e5; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; }
   .search-btn:hover { background: #4338ca; }
+  .web-search-textarea { width: 100%; min-height: 80px; padding: 10px 12px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 13px; line-height: 1.6; resize: vertical; outline: none; font-family: inherit; }
+  .web-search-textarea:focus { border-color: #4f46e5; }
+  .field-locked { font-size: 11px; color: #aaa; margin-left: 4px; }
 
-  /* Filter dropdowns */
-  .filter-dropdown { position: absolute; top: 100%; left: 0; margin-top: 4px; background: #fff; border: 1px solid #e4e6eb; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,.1); padding: 12px 16px; display: none; z-index: 50; min-width: 200px; }
-  .filter-dropdown.show { display: block; }
-  .filter-dropdown label { display: flex; align-items: center; gap: 6px; padding: 5px 0; font-size: 13px; cursor: pointer; }
-  .filter-dropdown input[type="checkbox"] { accent-color: #4f46e5; }
-  .filter-dropdown input[type="date"] { padding: 6px 10px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 13px; width: 100%; margin: 4px 0; }
-  .filter-dropdown-actions { display: flex; gap: 8px; margin-top: 10px; justify-content: flex-end; }
-  .filter-dropdown-actions button { padding: 5px 14px; border-radius: 6px; font-size: 12px; cursor: pointer; }
-  .btn-reset { background: #fff; border: 1px solid #d0d5dd; color: #666; }
-  .btn-confirm { background: #4f46e5; border: none; color: #fff; }
-
-  /* Two-level source filter */
-  .source-two-level { display: flex; gap: 12px; }
-  .source-level1 { display: flex; flex-direction: column; gap: 6px; min-width: 120px; }
-  .source-level1 label { font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 4px; }
-  .source-level1 label:hover { background: #f5f5ff; }
-  .source-level1 input[type="radio"] { accent-color: #4f46e5; }
-  .source-level2 { display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #e4e6eb; padding-left: 12px; min-width: 140px; }
-
-  /* Textareas */
+  /* ===== PROMPT AREA ===== */
   .prompt-area { width: 100%; min-height: 100px; padding: 10px 12px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 13px; line-height: 1.6; resize: vertical; outline: none; font-family: inherit; }
   .prompt-area:focus { border-color: #4f46e5; }
   .prompt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -109,50 +114,27 @@
   .action-row { display: flex; gap: 10px; margin-top: 12px; }
   .btn-primary { padding: 9px 24px; background: #4f46e5; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; }
   .btn-primary:hover { background: #4338ca; }
-  .btn-primary:disabled,
-  .btn-primary.disabled { background: #c4c6d0; color: #8b8b8b; cursor: default; pointer-events: none; }
+  .btn-primary:disabled, .btn-primary.disabled { background: #c4c6d0; color: #8b8b8b; cursor: default; pointer-events: none; }
   .btn-secondary { padding: 9px 24px; background: #fff; color: #4f46e5; border: 1px solid #4f46e5; border-radius: 6px; cursor: pointer; font-size: 14px; }
   .btn-secondary:hover { background: #eef0ff; }
-
-  /* Generation results */
-  .result-item { padding: 12px; background: #fafbfc; border-radius: 6px; margin-bottom: 8px; font-size: 13px; line-height: 1.7; position: relative; }
-  .result-item .source-tag { color: #4f46e5; cursor: pointer; font-weight: 600; }
-  .result-item .source-tag:hover { text-decoration: underline; }
-  .result-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .result-actions button { padding: 6px 14px; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; cursor: pointer; font-size: 12px; }
-  .result-actions button:hover { border-color: #4f46e5; }
-  .export-dropdown { position: relative; display: inline-block; }
-  .export-menu { position: absolute; bottom: 100%; left: 0; margin-bottom: 4px; background: #fff; border: 1px solid #e4e6eb; border-radius: 6px; box-shadow: 0 2px 12px rgba(0,0,0,.1); display: none; min-width: 100px; }
-  .export-menu.show { display: block; }
-  .export-menu div { padding: 8px 14px; font-size: 12px; cursor: pointer; }
-  .export-menu div:hover { background: #f5f5ff; }
-
-  /* Loading / Error states */
-  .generating { text-align: center; padding: 30px; color: #666; }
-  .generating .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid #e4e6eb; border-top-color: #4f46e5; border-radius: 50%; animation: spin .8s linear infinite; margin-right: 8px; vertical-align: middle; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .gen-error { text-align: center; padding: 30px; color: #e53e3e; }
-  .gen-error button { margin-top: 8px; padding: 6px 16px; border: 1px solid #e53e3e; border-radius: 6px; background: #fff; color: #e53e3e; cursor: pointer; }
 
   /* ===== RIGHT PANEL ===== */
   .right { flex: 1; display: flex; flex-direction: column; background: #fff; overflow-y: auto; }
   .right-header { padding: 14px 16px; border-bottom: 1px solid #e4e6eb; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; position: sticky; top: 0; background: #fff; z-index: 10; }
   .right-title { font-size: 14px; font-weight: 600; white-space: nowrap; }
   .right-header-actions { display: flex; align-items: center; gap: 12px; }
-  .right-header-group { display: flex; align-items: center; gap: 4px; }
+  .right-header-group { display: flex; align-items: center; gap: 4px; position: relative; }
   .right-header-label { font-size: 11px; color: #999; white-space: nowrap; }
   .right-chip { padding: 4px 8px; border: 1px solid #d0d5dd; border-radius: 4px; background: #fff; cursor: pointer; font-size: 11px; white-space: nowrap; transition: all .15s; user-select: none; }
   .right-chip:hover { border-color: #4f46e5; }
   .right-chip.active { border-color: #4f46e5; background: #eef0ff; color: #4f46e5; font-weight: 500; }
   .right-chip.sort-chip { padding: 4px 10px; }
-  /* Sort dropdowns in right header */
   .sort-chip-wrapper { position: relative; }
   .sort-chip-dropdown { position: absolute; top: 100%; left: 0; margin-top: 4px; background: #fff; border: 1px solid #e4e6eb; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,.1); display: none; z-index: 50; min-width: 120px; }
   .sort-chip-dropdown.show { display: block; }
   .sort-chip-dropdown div { padding: 8px 14px; font-size: 12px; cursor: pointer; white-space: nowrap; }
   .sort-chip-dropdown div:hover { background: #f5f5ff; }
   .sort-chip-dropdown div.active { color: #4f46e5; font-weight: 600; }
-  /* File type dropdown in right header */
   .right-type-dropdown { position: absolute; top: 100%; left: 0; margin-top: 4px; background: #fff; border: 1px solid #e4e6eb; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,.1); display: none; z-index: 50; min-width: 170px; padding: 10px 14px; }
   .right-type-dropdown.show { display: block; }
   .right-type-dropdown label { display: flex; align-items: center; gap: 6px; padding: 3px 0; font-size: 12px; cursor: pointer; }
@@ -167,7 +149,7 @@
   .batch-header.collapsed .chevron { transform: rotate(-90deg); }
   .batch-header .batch-info { font-weight: 400; color: #999; font-size: 12px; }
 
-  /* Material card */
+  /* Material card (file) */
   .material-card { border: 1px solid #e4e6eb; border-radius: 8px; padding: 14px; margin-bottom: 10px; background: #fff; transition: all .2s; }
   .material-card.selected { border-color: #4f46e5; background: #f8f8ff; }
   .material-card.highlight { border-color: #e53e3e; box-shadow: 0 0 0 2px rgba(229,62,62,.15); }
@@ -179,11 +161,21 @@
   .material-preview { font-size: 12px; color: #999; margin-top: 6px; font-style: italic; }
   .expand-btn { font-size: 12px; color: #4f46e5; cursor: pointer; background: none; border: none; white-space: nowrap; flex-shrink: 0; }
   .expand-btn:hover { text-decoration: underline; }
-
-  /* Expanded content */
   .material-expanded { display: none; margin-top: 10px; padding: 12px; background: #fafbfc; border-radius: 6px; max-height: 260px; overflow-y: auto; font-size: 12px; line-height: 1.8; border: 1px solid #f0f0f0; }
   .material-expanded.show { display: block; }
   .material-expanded .match-highlight { background: #fff3cd; border-left: 3px solid #f0a030; padding: 6px 10px; margin: 4px 0; border-radius: 0 4px 4px 0; font-weight: 500; }
+
+  /* Snippet card (text) */
+  .snippet-card { border: 1px solid #e4e6eb; border-radius: 8px; padding: 14px; margin-bottom: 10px; background: #fff; transition: all .2s; }
+  .snippet-card.selected { border-color: #4f46e5; background: #f8f8ff; }
+  .snippet-card.highlight { border-color: #e53e3e; box-shadow: 0 0 0 2px rgba(229,62,62,.15); }
+  .snippet-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .snippet-card-header input[type="checkbox"] { accent-color: #4f46e5; flex-shrink: 0; }
+  .snippet-source { font-size: 13px; font-weight: 500; flex: 1; }
+  .snippet-date { font-size: 12px; color: #888; white-space: nowrap; }
+  .snippet-text { font-size: 12px; color: #666; line-height: 1.7; }
+  .snippet-expanded { display: none; margin-top: 8px; padding: 10px; background: #fafbfc; border-radius: 6px; max-height: 200px; overflow-y: auto; font-size: 12px; line-height: 1.8; border: 1px solid #f0f0f0; }
+  .snippet-expanded.show { display: block; }
 
   /* Right panel states */
   .right-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #bbb; font-size: 14px; text-align: center; }
@@ -191,6 +183,26 @@
   .right-no-results { text-align: center; padding: 40px; color: #999; }
   .right-no-results .warn-icon { font-size: 32px; margin-bottom: 8px; }
   .selected-count { padding: 10px 16px; border-top: 1px solid #e4e6eb; font-size: 13px; color: #666; background: #fafbfc; flex-shrink: 0; position: sticky; bottom: 0; }
+
+  /* Generation results */
+  .result-item { padding: 12px; background: #fafbfc; border-radius: 6px; margin-bottom: 8px; font-size: 13px; line-height: 1.7; position: relative; }
+  .result-item .source-tag { color: #4f46e5; cursor: pointer; font-weight: 600; }
+  .result-item .source-tag:hover { text-decoration: underline; }
+  .result-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .result-actions button { padding: 6px 14px; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; cursor: pointer; font-size: 12px; }
+  .result-actions button:hover { border-color: #4f46e5; }
+  .export-dropdown { position: relative; display: inline-block; }
+  .export-menu { position: absolute; bottom: 100%; left: 0; margin-bottom: 4px; background: #fff; border: 1px solid #e4e6eb; border-radius: 6px; box-shadow: 0 2px 12px rgba(0,0,0,.1); display: none; min-width: 100px; }
+  .export-menu.show { display: block; }
+  .export-menu div { padding: 8px 14px; font-size: 12px; cursor: pointer; }
+  .export-menu div:hover { background: #f5f5ff; }
+
+  /* Loading / Error */
+  .generating { text-align: center; padding: 30px; color: #666; }
+  .generating .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid #e4e6eb; border-top-color: #4f46e5; border-radius: 50%; animation: spin .8s linear infinite; margin-right: 8px; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .gen-error { text-align: center; padding: 30px; color: #e53e3e; }
+  .gen-error button { margin-top: 8px; padding: 6px 16px; border: 1px solid #e53e3e; border-radius: 6px; background: #fff; color: #e53e3e; cursor: pointer; }
 
   /* ===== MODAL ===== */
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; align-items: center; justify-content: center; z-index: 500; }
@@ -205,7 +217,7 @@
   .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
   .modal-actions button { padding: 8px 20px; border-radius: 6px; font-size: 13px; cursor: pointer; }
 
-  /* Two-level format selector */
+  /* Format two-level */
   .format-two-level { display: flex; gap: 12px; }
   .format-level1 { display: flex; flex-direction: column; gap: 6px; min-width: 110px; }
   .format-level1 label { font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 4px; }
@@ -217,9 +229,38 @@
   ::-webkit-scrollbar { width: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: #d0d5dd; border-radius: 3px; }
+
+  /* Filter dropdown (legacy) */
+  .filter-dropdown { position: absolute; top: 100%; left: 0; margin-top: 4px; background: #fff; border: 1px solid #e4e6eb; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,.1); padding: 12px 16px; display: none; z-index: 50; min-width: 200px; }
+  .filter-dropdown.show { display: block; }
+  .filter-btn { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid #d0d5dd; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; }
+  .filter-btn:hover { border-color: #4f46e5; }
+  .filter-btn.active { border-color: #4f46e5; background: #eef0ff; }
+
+  /* ===== INFO TOOLTIP ===== */
+  .info-tip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: #e4e6eb; color: #888; font-size: 10px; cursor: help; position: relative; font-weight: 700; line-height: 1; }
+  .info-tip:hover { background: #4f46e5; color: #fff; }
+  .info-tip .tip-popup { display: none; position: absolute; left: 24px; top: 50%; transform: translateY(-50%); background: #1a1a2e; color: #fff; font-size: 11px; line-height: 1.6; padding: 10px 14px; border-radius: 8px; white-space: nowrap; z-index: 300; font-weight: 400; min-width: 280px; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+  .info-tip .tip-popup::before { content: ''; position: absolute; left: -6px; top: 50%; transform: translateY(-50%); border: 6px solid transparent; border-right-color: #1a1a2e; }
+  .info-tip:hover .tip-popup { display: block; }
 </style>
 </head>
 <body>
+
+<!-- ===== LEFT NAVIGATION ===== -->
+<div class="nav-sidebar">
+  <a class="nav-item active" href="index.html">
+    <span class="nav-icon">📝</span>
+    <span>创作</span>
+  </a>
+  <a class="nav-item" href="template-list.html">
+    <span class="nav-icon">📋</span>
+    <span>模板</span>
+  </a>
+</div>
+
+<!-- ===== APP SHELL ===== -->
+<div class="app-shell">
 
 <!-- ===== TOP BAR ===== -->
 <div class="topbar">
@@ -239,8 +280,7 @@
             <div class="scene-option" data-scene="bid" data-version="2" onclick="selectPresetScene(this)">标书撰写 <span class="version-badge">V2</span></div>
             <div class="scene-option" data-scene="h5" data-version="3" onclick="selectPresetScene(this)">H5长图生文 <span class="version-badge">V3</span></div>
             <div class="scene-option" data-scene="marketing" data-version="1" onclick="selectPresetScene(this)">营销话术生成 <span class="version-badge">V1</span></div>
-            <div class="scene-option" data-scene="report" data-version="1" onclick="selectPresetScene(this)">研报撰写 <span class="version-badge">V1</span></div>
-            <div class="scene-option" data-scene="doc" data-version="1" onclick="selectPresetScene(this)">文书撰写 <span class="version-badge">V1</span></div>
+            <div class="scene-option" data-scene="hotnews" data-version="1" onclick="selectPresetScene(this)">热点速递 <span class="version-badge">V1</span></div>
           </div>
         </div>
         <div class="scene-dropdown-section">
@@ -265,9 +305,7 @@
     <!-- ① Material Search -->
     <div class="section">
       <div class="section-title"><span class="section-num">1</span> 素材检索</div>
-      <div id="batchList">
-        <!-- dynamically rendered -->
-      </div>
+      <div id="batchList"></div>
       <div style="display:flex;justify-content:flex-end;margin-top:8px;">
         <button class="search-btn" onclick="doSearch()">搜索</button>
       </div>
@@ -278,37 +316,45 @@
       <div class="section-title"><span class="section-num">2</span> 提示词 & 输出格式</div>
 
       <div class="prompt-header">
-        <select id="contentTemplate">
-          <option value="bid-general" selected>标书撰写·通用内容 ▾</option>
-          <option value="bid-tech">标书撰写·技术方案</option>
-          <option value="bid-biz">标书撰写·商务方案</option>
-        </select>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:13px;color:#666;white-space:nowrap;">内容生成提示词</span>
+          <select id="contentTemplate">
+            <option value="bid-general">标书撰写·通用内容 ▾</option>
+            <option value="bid-tech">标书撰写·技术方案</option>
+            <option value="bid-biz">标书撰写·商务方案</option>
+            <option value="h5-general">H5·基金产品通用</option>
+            <option value="marketing-weekly">营销话术·周报提炼</option>
+          </select>
+        </div>
         <button class="btn-save-small" onclick="saveContentPrompt()">💾 保存</button>
       </div>
-      <textarea class="prompt-area" id="contentPrompt">请基于选中的标书素材，撰写一份专业的技术标书，包含项目概述、技术方案、实施计划和报价说明...</textarea>
+      <textarea class="prompt-area" id="contentPrompt" placeholder="选场景自动填入，或手动输入...">请基于选中的标书素材，撰写一份专业的技术标书，包含项目概述、技术方案、实施计划和报价说明...</textarea>
 
       <div class="prompt-header" style="margin-top:14px;">
-        <div style="position:relative;">
-          <button class="filter-btn" id="formatFilterBtn" onclick="toggleFilter('format')">
-            <span id="formatFilterLabel">标书·技术标格式</span><span class="arrow">▾</span>
-          </button>
-          <div class="filter-dropdown" id="formatDropdown" style="width:360px;">
-            <div class="format-two-level">
-              <div class="format-level1">
-                <label><input type="radio" name="formatLevel1" value="h5" onchange="updateFormatLevel2('h5')"> H5长图生文 →</label>
-                <label><input type="radio" name="formatLevel1" value="bid" checked onchange="updateFormatLevel2('bid')"> 标书撰写 →</label>
-                <label><input type="radio" name="formatLevel1" value="report" onchange="updateFormatLevel2('report')"> 研报撰写 →</label>
-                <label><input type="radio" name="formatLevel1" value="poster" onchange="updateFormatLevel2('poster')"> 海报文案 →</label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:13px;color:#666;white-space:nowrap;">输出格式提示词</span>
+          <div style="position:relative;">
+            <button class="filter-btn" id="formatFilterBtn" onclick="toggleFilter('format')">
+              <span id="formatFilterLabel">标书·技术标格式</span><span class="arrow">▾</span>
+            </button>
+            <div class="filter-dropdown" id="formatDropdown" style="width:360px;">
+              <div class="format-two-level">
+                <div class="format-level1">
+                  <label><input type="radio" name="formatLevel1" value="h5" onchange="updateFormatLevel2('h5')"> H5长图生文 →</label>
+                  <label><input type="radio" name="formatLevel1" value="bid" checked onchange="updateFormatLevel2('bid')"> 标书撰写 →</label>
+                  <label><input type="radio" name="formatLevel1" value="marketing" onchange="updateFormatLevel2('marketing')"> 营销话术 →</label>
+                  <label><input type="radio" name="formatLevel1" value="report" onchange="updateFormatLevel2('report')"> 研报撰写 →</label>
+                </div>
+                <div class="format-level2" id="formatLevel2">
+                  <label><input type="checkbox" class="format-cb" value="bid-tech" checked> 技术标格式</label>
+                  <label><input type="checkbox" class="format-cb" value="bid-biz"> 商务标格式</label>
+                  <label><input type="checkbox" class="format-cb" value="bid-simple"> 简易标格式</label>
+                </div>
               </div>
-              <div class="format-level2" id="formatLevel2">
-                <label><input type="checkbox" class="format-cb" value="bid-tech" checked> 技术标格式</label>
-                <label><input type="checkbox" class="format-cb" value="bid-biz"> 商务标格式</label>
-                <label><input type="checkbox" class="format-cb" value="bid-simple"> 简易标格式</label>
+              <div class="filter-dropdown-actions" style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end;">
+                <button class="btn-reset" onclick="resetFormatFilter()" style="background:#fff;border:1px solid #d0d5dd;color:#666;padding:5px 14px;border-radius:6px;font-size:12px;cursor:pointer;">重置</button>
+                <button class="btn-confirm" onclick="applyFormatFilter()" style="background:#4f46e5;border:none;color:#fff;padding:5px 14px;border-radius:6px;font-size:12px;cursor:pointer;">确定</button>
               </div>
-            </div>
-            <div class="filter-dropdown-actions">
-              <button class="btn-reset" onclick="resetFormatFilter()">重置</button>
-              <button class="btn-confirm" onclick="applyFormatFilter()">确定</button>
             </div>
           </div>
         </div>
@@ -320,7 +366,6 @@
 四、报价说明</textarea>
 
       <div class="toggles">
-        <label><input type="checkbox" id="webSearch"> 联网搜索</label>
         <label><input type="checkbox" id="deepThink"> 深度思考</label>
       </div>
 
@@ -334,26 +379,9 @@
     <div class="section" id="resultSection">
       <div class="section-title"><span class="section-num">3</span> 生成结果</div>
       <div id="resultContent">
-        <div class="result-item">
-          本项目旨在为客户提供一套完整的信息化解决方案，涵盖基础设施建设、软件平台部署及运维服务...<span class="source-tag" onclick="traceSource(1)">[①]</span>
-        </div>
-        <div class="result-item">
-          技术方案采用微服务架构设计，基于Spring Cloud Alibaba生态构建，确保系统的高可用性和可扩展性。数据库层面采用MySQL集群搭配Redis缓存...<span class="source-tag" onclick="traceSource(2)">[②]</span>
-        </div>
-        <div class="result-item">
-          实施计划分为三个阶段：第一阶段完成基础环境搭建和核心模块开发，第二阶段进行系统集成和联调测试，第三阶段上线部署及试运行...<span class="source-tag" onclick="traceSource(3)">[③]</span>
-        </div>
-        <div class="result-actions">
-          <button onclick="alert('进入编辑模式')">编辑</button>
-          <button onclick="copyResults()">复制</button>
-          <div class="export-dropdown">
-            <button onclick="toggleExportMenu()" id="exportBtn">导出 ▾</button>
-            <div class="export-menu" id="exportMenu">
-              <div onclick="alert('导出为 TXT')">TXT</div>
-              <div onclick="alert('导出为 Word')">Word</div>
-            </div>
-          </div>
-          <button onclick="regenerate()">重新生成</button>
+        <div class="right-empty" id="resultEmpty">
+          <div class="empty-icon">📝</div>
+          <div>请先搜索素材并勾选，然后点击"生成"</div>
         </div>
       </div>
     </div>
@@ -362,13 +390,13 @@
   <!-- RESIZER -->
   <div class="resizer" id="resizer"></div>
 
-  <!-- RIGHT PANEL (55%) -->
+  <!-- RIGHT PANEL -->
   <div class="right" id="rightPanel">
     <div class="right-header">
-      <span class="right-title">召回素材列表</span>
-      <div class="right-header-actions">
-        <!-- File type filter — dropdown -->
-        <div class="right-header-group" style="position:relative;">
+      <span class="right-title" id="rightPanelTitle">召回素材列表</span>
+      <div class="right-header-actions" id="rightHeaderActions">
+        <!-- File type filter (only in file mode) -->
+        <div class="right-header-group" style="position:relative;" id="rightTypeGroup">
           <span class="right-header-label">文件类型</span>
           <button class="right-chip" id="rightTypeBtn" onclick="toggleRightTypeDropdown()" style="display:flex;align-items:center;gap:4px;">
             <span id="rightTypeLabel">全部</span> ▾
@@ -386,22 +414,18 @@
             </div>
           </div>
         </div>
-        <!-- Sort — two independent dropdowns -->
-        <div class="right-header-group">
+        <!-- Sort — file mode -->
+        <div class="right-header-group" id="rightSortGroup">
           <span class="right-header-label">排序</span>
           <div class="sort-chip-wrapper">
-            <span class="right-chip sort-chip active" id="relevanceChip" onclick="toggleSortDropdown('relevance')">
-              相关性·从高到低 ▾
-            </span>
+            <span class="right-chip sort-chip active" id="relevanceChip" onclick="toggleSortDropdown('relevance')">相关性·从高到低 ▾</span>
             <div class="sort-chip-dropdown" id="relevanceDropdown">
               <div class="active" onclick="selectSortDirection('relevance', 'desc', '从高到低', this)">从高到低</div>
               <div onclick="selectSortDirection('relevance', 'asc', '从低到高', this)">从低到高</div>
             </div>
           </div>
           <div class="sort-chip-wrapper">
-            <span class="right-chip sort-chip active" id="dateChip" onclick="toggleSortDropdown('date')">
-              创建日期·从新到旧 ▾
-            </span>
+            <span class="right-chip sort-chip active" id="dateChip" onclick="toggleSortDropdown('date')">创建日期·从新到旧 ▾</span>
             <div class="sort-chip-dropdown" id="dateDropdown">
               <div class="active" onclick="selectSortDirection('date', 'desc', '从新到旧', this)">从新到旧</div>
               <div onclick="selectSortDirection('date', 'asc', '从旧到新', this)">从旧到新</div>
@@ -411,41 +435,33 @@
       </div>
     </div>
     <div class="right-content" id="rightContent">
-      <!-- Normal state with data — batches are dynamically created -->
       <div id="rightNormal"></div>
-
-      <!-- Empty state -->
       <div class="right-empty" id="rightEmpty" style="display:none;">
         <div class="empty-icon">📂</div>
-        <div>请选择场景模板或输入关键词</div>
+        <div>请选择场景模板或输入搜索内容</div>
         <div>搜索以召回素材</div>
       </div>
-
-      <!-- No results state -->
       <div class="right-no-results" id="rightNoResults" style="display:none;">
         <div class="warn-icon">⚠</div>
         <div>未找到相关素材</div>
         <button class="btn-reset" style="margin-top:10px;padding:6px 16px;cursor:pointer;" onclick="doSearch()">重试</button>
       </div>
     </div>
-    <div class="selected-count" id="selectedCount">已选总计：5 份</div>
+    <div class="selected-count" id="selectedCount">已选总计：0 份</div>
   </div>
 </div>
 
-<!-- ===== MODALS ===== -->
+</div><!-- /app-shell -->
 
-<!-- Validation Modal -->
+<!-- ===== MODALS ===== -->
 <div class="modal-overlay" id="validationModal">
   <div class="modal">
     <div class="modal-title">⚠ 请至少勾选一份素材后再生成</div>
     <div class="modal-body">内部数据召回是本平台核心能力，请从右侧召回列表中勾选相关素材。</div>
-    <div class="modal-actions">
-      <button class="btn-primary" onclick="closeModal('validationModal')">知道了</button>
-    </div>
+    <div class="modal-actions"><button class="btn-primary" onclick="closeModal('validationModal')">知道了</button></div>
   </div>
 </div>
 
-<!-- Save Template Modal -->
 <div class="modal-overlay" id="saveTemplateModal">
   <div class="modal">
     <div class="modal-title">模板"标书撰写"已被修改</div>
@@ -458,25 +474,22 @@
       <input type="text" id="newTemplateName" value="标书撰写·投标部版" style="padding:7px 10px;border:1px solid #d0d5dd;border-radius:6px;font-size:13px;width:100%;margin-top:4px;">
     </div>
     <div class="modal-actions">
-      <button class="btn-reset" onclick="closeModal('saveTemplateModal')">取消</button>
+      <button class="btn-reset" style="background:#fff;border:1px solid #d0d5dd;color:#666;padding:8px 20px;border-radius:6px;font-size:13px;cursor:pointer;" onclick="closeModal('saveTemplateModal')">取消</button>
       <button class="btn-primary" onclick="confirmSaveTemplate()">确认保存</button>
     </div>
   </div>
 </div>
 
-<!-- Template Saved Success -->
 <div class="modal-overlay" id="savedModal">
   <div class="modal">
     <div class="modal-title" style="color:#22c55e;">✓ 模板已保存</div>
     <div class="modal-body">模板"<span id="savedTemplateName">标书撰写·投标部版</span>"已成功保存，可在顶部"自定义模板"中查看。</div>
-    <div class="modal-actions">
-      <button class="btn-primary" onclick="closeModal('savedModal')">确定</button>
-    </div>
+    <div class="modal-actions"><button class="btn-primary" onclick="closeModal('savedModal')">确定</button></div>
   </div>
 </div>
 
 <script>
-// ===== UTILITY: Close dropdowns when clicking outside =====
+// ===== UTILITY: Close dropdowns on outside click =====
 document.addEventListener('click', function(e) {
   if (!e.target.closest('.scene-btn') && !e.target.closest('.scene-dropdown')) {
     document.getElementById('sceneDropdown').classList.remove('show');
@@ -489,7 +502,8 @@ document.addEventListener('click', function(e) {
     document.getElementById('dateDropdown').classList.remove('show');
   }
   if (!e.target.closest('#exportBtn') && !e.target.closest('.export-menu')) {
-    document.getElementById('exportMenu').classList.remove('show');
+    var em = document.getElementById('exportMenu');
+    if (em) em.classList.remove('show');
   }
   if (!e.target.closest('#formatFilterBtn') && !e.target.closest('#formatDropdown')) {
     document.getElementById('formatDropdown').classList.remove('show');
@@ -502,74 +516,73 @@ function toggleSceneDropdown() {
   document.getElementById('sceneArrow').classList.toggle('open');
 }
 
-// Current active template (null = custom/blank)
 let activeTemplate = null;
 
 function selectCustom() {
   document.querySelectorAll('#presetSceneList .scene-option, #customTemplateList .scene-option')
-    .forEach(o => o.classList.remove('selected'));
+    .forEach(function(o) { o.classList.remove('selected'); });
   document.getElementById('sceneDropdown').classList.remove('show');
   document.getElementById('sceneArrow').classList.remove('open');
   document.getElementById('topSceneName').textContent = '自定义';
   document.getElementById('topVersionBadge').style.display = 'none';
   activeTemplate = null;
   clearFormData();
+  clearResults();
 }
 
 function clearFormData() {
-  batches = [{ logic: 'single', keywords: [''], source: 'all', dateStart: '', dateEnd: '', types: [] }];
+  batches = [{
+    sourceType: 'kb', kbName: '', targetFile: '', searchMode: 'file',
+    logic: 'single', keywords: [''], dateStart: '', dateEnd: '', types: []
+  }];
   renderAllBatches();
   document.getElementById('contentPrompt').value = '';
-  document.getElementById('webSearch').checked = false;
   document.getElementById('deepThink').checked = false;
   document.getElementById('formatFilterLabel').textContent = '格式模板';
   document.getElementById('formatFilterBtn').classList.remove('active');
   document.getElementById('formatPrompt').value = '';
   document.getElementById('contentTemplate').value = '';
   resetRightPanel();
+  clearResults();
 }
 
 function selectPresetScene(el) {
-  document.querySelectorAll('#presetSceneList .scene-option').forEach(o => o.classList.remove('selected'));
+  document.querySelectorAll('#presetSceneList .scene-option').forEach(function(o) { o.classList.remove('selected'); });
   document.querySelector('[data-scene="custom"]').classList.remove('selected');
+  document.querySelectorAll('#customTemplateList .scene-option').forEach(function(o) { o.classList.remove('selected'); });
   el.classList.add('selected');
 
-  const scene = el.dataset.scene;
-  const version = parseInt(el.dataset.version);
-  const name = el.childNodes[0].textContent.trim();
-  activeTemplate = { scene, name, version, isCustom: false };
+  var scene = el.dataset.scene;
+  var version = parseInt(el.dataset.version);
+  var name = el.childNodes[0].textContent.trim();
+  activeTemplate = { scene: scene, name: name, version: version, isCustom: false };
 
   document.getElementById('sceneDropdown').classList.remove('show');
   document.getElementById('sceneArrow').classList.remove('open');
-
-  // Update top bar button
   document.getElementById('topVersionBadge').style.display = '';
   document.getElementById('topVersionBadge').textContent = 'V' + version;
   document.getElementById('topSceneName').textContent = name;
-  document.querySelectorAll('#customTemplateList .scene-option').forEach(o => o.classList.remove('selected'));
 
   loadPresetData(scene);
 }
 
 function selectCustomTemplate(el) {
-  document.querySelectorAll('#customTemplateList .scene-option').forEach(o => o.classList.remove('selected'));
+  document.querySelectorAll('#customTemplateList .scene-option').forEach(function(o) { o.classList.remove('selected'); });
   el.classList.add('selected');
-  document.querySelectorAll('#presetSceneList .scene-option').forEach(o => o.classList.remove('selected'));
+  document.querySelectorAll('#presetSceneList .scene-option').forEach(function(o) { o.classList.remove('selected'); });
   document.querySelector('[data-scene="custom"]').classList.remove('selected');
 
-  const scene = el.dataset.scene;
-  const version = parseInt(el.dataset.version);
-  const name = el.childNodes[0].textContent.trim();
-  activeTemplate = { scene, name, version, isCustom: true };
+  var scene = el.dataset.scene;
+  var version = parseInt(el.dataset.version);
+  var name = el.childNodes[0].textContent.trim();
+  activeTemplate = { scene: scene, name: name, version: version, isCustom: true };
 
   document.getElementById('sceneDropdown').classList.remove('show');
   document.getElementById('sceneArrow').classList.remove('open');
-
   document.getElementById('topVersionBadge').style.display = '';
   document.getElementById('topVersionBadge').textContent = 'V' + version;
   document.getElementById('topSceneName').textContent = name;
 
-  // Load template data
   if (scene === 'my-bid') loadPresetData('bid');
   else if (scene === 'my-h5') loadPresetData('h5');
   else if (customTemplateStore[scene]) loadCustomTemplateData(scene);
@@ -581,62 +594,101 @@ function loadCustomTemplateData(sceneId) {
     batches = JSON.parse(JSON.stringify(d.batches));
     renderAllBatches();
   }
+  document.getElementById('contentTemplate').value = d.contentTemplate || '';
   document.getElementById('contentPrompt').value = d.contentPrompt || '';
   document.getElementById('formatPrompt').value = d.formatPrompt || '';
   document.getElementById('formatFilterLabel').textContent = '格式模板';
   document.getElementById('formatFilterBtn').classList.remove('active');
+  document.getElementById('deepThink').checked = !!d.deepThink;
 }
 
 function loadPresetData(scene) {
-  // Auto-fill based on preset scene
-  const presets = {
+  var presets = {
     bid: {
       batches: [
-        { logic: 'and', keywords: ['营销素材', '产品'], source: 'kb', dateStart: '2025-01-01', dateEnd: '2025-12-31', types: ['DOCX', 'PDF'] }
+        { sourceType: 'kb', kbName: '投标知识库', targetFile: '', searchMode: 'file', logic: 'and', keywords: ['营销素材', '产品'], dateStart: '2025-01-01', dateEnd: '2025-12-31', types: ['DOCX', 'PDF'] }
       ],
-      contentTemplate: '标书撰写·通用内容',
+      contentTemplate: 'bid-general',
       contentPrompt: '请基于选中的标书素材，撰写一份专业的技术标书，包含项目概述、技术方案、实施计划和报价说明...',
       formatLabel: '标书·技术标格式',
-      formatPrompt: '一、项目概述\n二、技术方案\n三、实施计划\n四、报价说明'
+      formatPrompt: '一、项目概述\n二、技术方案\n三、实施计划\n四、报价说明',
+      deepThink: false
     },
     h5: {
       batches: [
-        { logic: 'single', keywords: ['基金产品'], source: 'kb', dateStart: '2025-06-01', dateEnd: '2025-07-02', types: [] }
+        { sourceType: 'kb', kbName: '基金产品库', targetFile: '', searchMode: 'file', logic: 'single', keywords: ['基金产品'], dateStart: '2025-06-01', dateEnd: '2025-07-02', types: [] }
       ],
-      contentTemplate: 'H5·基金产品通用',
+      contentTemplate: 'h5-general',
       contentPrompt: '基于选中的产品素材，生成 H5 长图正文，突出产品亮点和投资价值...',
-      formatLabel: 'H5·节日热点',
-      formatPrompt: '标题：【热点标题】\n深度解读：\n产业链上游：\n产业链中游：\n产业链下游：\n推荐产品 + 推荐理由',
-      webSearch: true,
+      formatLabel: 'H5·产业链格式',
+      formatPrompt: '热点标题：\n深度解读：\n产业链上游：\n产业链中游：\n产业链下游：\n推荐产品 + 推荐理由：',
       deepThink: true
     },
     marketing: {
       batches: [
-        { logic: 'single', keywords: ['周报'], source: 'kb', dateStart: '2025-06-01', dateEnd: '2025-07-02', types: ['TXT'] }
+        { sourceType: 'kb', kbName: '周报知识库', targetFile: '华夏周报.docx', searchMode: 'content', logic: 'single', keywords: ['A股策略周报', '全球宏观周报'], dateStart: '2026-06-07', dateEnd: '2026-06-07', types: [] }
       ],
-      contentTemplate: '营销话术·周报提炼',
+      contentTemplate: 'marketing-weekly',
       contentPrompt: '根据选中的周报内容，提炼关键观点并生成对应的营销话术...',
       formatLabel: '营销话术·通用格式',
-      formatPrompt: '核心观点：\n话术建议：\n适用渠道：'
+      formatPrompt: '核心观点：\n话术建议：\n适用渠道：',
+      deepThink: false
+    },
+    hotnews: {
+      batches: [
+        { sourceType: 'web', targetFile: '', searchMode: 'file', logic: 'single', keywords: [''], dateStart: '', dateEnd: '', types: [], webQuery: '最近一周A股市场有哪些重要新闻和热点板块轮动？重点关注半导体、新能源、AI相关领域的最新动态...' }
+      ],
+      contentTemplate: 'h5-general',
+      contentPrompt: '基于搜索到的热点新闻，生成 H5 长图正文，突出市场热点和投资机会...',
+      formatLabel: 'H5·产业链格式',
+      formatPrompt: '热点标题：\n深度解读：\n产业链上游：\n产业链中游：\n产业链下游：\n推荐产品 + 推荐理由：',
+      deepThink: false
     }
   };
 
-  const p = presets[scene] || presets.bid;
+  var p = presets[scene] || presets.bid;
   if (p.batches) {
     batches = JSON.parse(JSON.stringify(p.batches));
     renderAllBatches();
   }
-  document.getElementById('contentPrompt').value = p.contentPrompt;
-  document.getElementById('formatPrompt').value = p.formatPrompt;
+  document.getElementById('contentTemplate').value = p.contentTemplate || '';
+  document.getElementById('contentPrompt').value = p.contentPrompt || '';
+  document.getElementById('formatPrompt').value = p.formatPrompt || '';
   document.getElementById('formatFilterLabel').textContent = p.formatLabel || '格式模板';
   document.getElementById('formatFilterBtn').classList.toggle('active', !!p.formatLabel);
-  document.getElementById('webSearch').checked = !!p.webSearch;
   document.getElementById('deepThink').checked = !!p.deepThink;
   resetRightPanel();
+  clearResults();
+}
+
+// ===== KNOWLEDGE BASE DATA =====
+var KNOWLEDGE_BASES = {
+  '周报知识库': ['华夏周报.docx'],
+  '投标知识库': ['技术标书范本.docx', '系统架构说明.pdf', '项目实施管理办法.docx', '信息安全方案.pdf', '接口规范文档.docx', '部署手册.pdf', '验收测试方案.docx'],
+  '基金产品库': ['基金产品介绍.pdf', '产品要素表.xlsx', '产品对比分析.docx', '基金经理档案.pdf']
+};
+
+function getKnowledgeBaseList() {
+  return Object.keys(KNOWLEDGE_BASES);
+}
+
+function getFilesForKB(kbName) {
+  if (!kbName || !KNOWLEDGE_BASES[kbName]) {
+    // Return all files from all KBs when no specific KB selected
+    var all = [];
+    Object.keys(KNOWLEDGE_BASES).forEach(function(k) {
+      all = all.concat(KNOWLEDGE_BASES[k]);
+    });
+    return all;
+  }
+  return KNOWLEDGE_BASES[kbName];
 }
 
 // ===== BATCH MANAGEMENT =====
-let batches = [{ logic: 'single', keywords: [''], source: 'all', dateStart: '', dateEnd: '', types: [] }];
+var batches = [{
+  sourceType: 'kb', kbName: '', targetFile: '', searchMode: 'file',
+  logic: 'single', keywords: [''], dateStart: '', dateEnd: '', types: [], webQuery: ''
+}];
 
 function renderAllBatches() {
   var html = '';
@@ -647,66 +699,175 @@ function renderAllBatches() {
 }
 
 function renderBatchHTML(index, config) {
-  var kwInputs = '';
-  for (var k = 0; k < config.keywords.length; k++) {
-    kwInputs += '<input type="text" class="kw-input" data-batch-index="' + index + '" data-kw-index="' + k + '" placeholder="关键词' + (k + 1) + '" value="' + escapeHTML(config.keywords[k]) + '">';
-    if (config.keywords.length > 1) {
-      kwInputs += '<button class="remove-kw-btn" onclick="removeKeyword(' + index + ',' + k + ')" title="移除关键词">×</button>';
-    }
-  }
-  var addKwBtn = '<button class="add-kw-btn" onclick="addKeyword(' + index + ')">＋ 添加关键词</button>';
+  var b = config;
+  var isWeb = b.sourceType === 'web';
+  var isKb = b.sourceType === 'kb';
+  var isContentMode = b.searchMode === 'content';
 
-  var dateDisplay = '时间';
-  if (config.dateStart && config.dateEnd) {
-    dateDisplay = config.dateStart === config.dateEnd ? config.dateStart : config.dateStart + '~' + config.dateEnd.slice(5);
-  }
+  var removeBtn = batches.length > 1
+    ? '<button class="batch-remove-btn" onclick="removeBatch(' + index + ')">× 移除</button>' : '';
 
-  var removeBtn = batches.length > 1 ? '<button class="batch-remove-btn" onclick="removeBatch(' + index + ')">× 移除</button>' : '';
-  var addBatchBtn = '<button class="batch-add-btn" onclick="addBatch(' + index + ')">⊕ 添加批次</button>';
+  // Source pills
+  var kbActive = isKb ? ' active' : '';
+  var webActive = isWeb ? ' active' : '';
 
-  return '<div class="batch-row">'
+  var html = '<div class="batch-row">'
     + '<div class="batch-row-header">'
     + '<span class="batch-row-label">批次' + (index + 1) + '</span>'
-    + '<div class="batch-row-actions">' + removeBtn + addBatchBtn + '</div>'
+    + '<div class="batch-row-actions">' + removeBtn + '</div>'
     + '</div>'
-    + '<div class="batch-controls-row">'
-    + '<span style="font-size:12px;color:#888;">搜索逻辑:</span>'
-    + '<select class="logic-select" onchange="changeLogic(' + index + ', this.value)">'
-    + '<option value="single"' + (config.logic === 'single' ? ' selected' : '') + '>单独搜索</option>'
-    + '<option value="and"' + (config.logic === 'and' ? ' selected' : '') + '>同时包含</option>'
-    + '</select>'
-    + '<span style="font-size:12px;color:#888;">关键词:</span>'
-    + '<span class="kw-group">' + kwInputs + '</span>'
-    + addKwBtn
-    + '</div>'
-    + '<div class="batch-filter-row">'
-    + '<span style="font-size:11px;color:#999;">召回来源</span>'
-    + '<select onchange="updateBatchSource(' + index + ', this.value)">'
-    + '<option value="all"' + (config.source === 'all' ? ' selected' : '') + '>全部来源</option>'
-    + '<option value="kb"' + (config.source === 'kb' ? ' selected' : '') + '>知识库</option>'
-    + '<option value="biz"' + (config.source === 'biz' ? ' selected' : '') + '>业务系统</option>'
-    + '</select>'
-    + '<span style="font-size:11px;color:#999;">日期</span>'
-    + '<input type="date" style="padding:5px 6px;border:1px solid #d0d5dd;border-radius:4px;font-size:11px;width:125px;" data-batch-index="' + index + '" data-field="dateStart" value="' + (config.dateStart || '') + '">'
-    + '<input type="date" style="padding:5px 6px;border:1px solid #d0d5dd;border-radius:4px;font-size:11px;width:125px;" data-batch-index="' + index + '" data-field="dateEnd" value="' + (config.dateEnd || '') + '">'
-    + '<span style="font-size:11px;color:#999;">类型</span>'
-    + '<select onchange="updateBatchTypes(' + index + ', this.value)" style="padding:5px 6px;border:1px solid #d0d5dd;border-radius:4px;font-size:11px;background:#fff;cursor:pointer;">'
-    + '<option value=""' + (config.types.length === 0 ? ' selected' : '') + '>全部类型</option>'
-    + '<option value="DOCX,DOC"' + (config.types.includes('DOCX') ? ' selected' : '') + '>Word 文档</option>'
-    + '<option value="PDF"' + (config.types.includes('PDF') ? ' selected' : '') + '>PDF 文档</option>'
-    + '<option value="PPTX"' + (config.types.includes('PPTX') ? ' selected' : '') + '>PPT 演示</option>'
-    + '<option value="XLSX"' + (config.types.includes('XLSX') ? ' selected' : '') + '>Excel 表格</option>'
-    + '<option value="TXT"' + (config.types.includes('TXT') ? ' selected' : '') + '>文本文件</option>'
-    + '</select>'
+
+    // Source pills
+    + '<div class="batch-field-row">'
+    + '<span style="font-size:12px;color:#888;">召回来源</span>'
+    + '<div class="source-pills">'
+    + '<button class="source-pill' + kbActive + '" onclick="setSourceType(' + index + ', \'kb\')">📚 知识库</button>'
+    + '<button class="source-pill' + webActive + '" onclick="setSourceType(' + index + ', \'web\')">🌐 联网搜索</button>'
     + '</div>'
     + '</div>';
+
+  if (isKb) {
+    // Search mode radio (placed above KB/File row)
+    html += '<div class="batch-field-row">'
+      + '<div class="search-mode-row">'
+      + '<label><input type="radio" name="searchMode_' + index + '" value="file"'
+      + (b.searchMode === 'file' ? ' checked' : '')
+      + ' onchange="setSearchMode(' + index + ', \'file\')"> 搜文件</label>'
+      + '<label><input type="radio" name="searchMode_' + index + '" value="content"'
+      + (b.searchMode === 'content' ? ' checked' : '')
+      + ' onchange="setSearchMode(' + index + ', \'content\')"> 搜内容</label>'
+      + '</div>'
+      + '</div>';
+
+    // Knowledge base dropdown
+    var kbOptions = '<option value=""' + (!b.kbName ? ' selected' : '') + '>全部知识库 ▾</option>';
+    getKnowledgeBaseList().forEach(function(kb) {
+      kbOptions += '<option value="' + kb + '"' + (b.kbName === kb ? ' selected' : '') + '>' + kb + '</option>';
+    });
+
+    // File dropdown (cascading, filtered by KB)
+    var fileOptions = '<option value=""' + (!b.targetFile ? ' selected' : '') + '>全部文件 ▾</option>';
+    var kbFiles = getFilesForKB(b.kbName);
+    kbFiles.forEach(function(f) {
+      fileOptions += '<option value="' + f + '"' + (b.targetFile === f ? ' selected' : '') + '>' + f + '</option>';
+    });
+
+    // KB + File on same row
+    html += '<div class="batch-field-row">'
+      + '<span style="font-size:12px;color:#888;">知识库</span>'
+      + '<select onchange="onKbChange(' + index + ', this.value)" style="padding:5px 6px;border:1px solid #d0d5dd;border-radius:4px;font-size:11px;background:#fff;cursor:pointer;">'
+      + kbOptions
+      + '</select>'
+      + '<span style="font-size:12px;color:#888;margin-left:8px;">文件</span>'
+      + '<select id="fileSelect_' + index + '" onchange="updateBatchField(' + index + ', \'targetFile\', this.value)" style="padding:5px 6px;border:1px solid #d0d5dd;border-radius:4px;font-size:11px;background:#fff;cursor:pointer;">'
+      + fileOptions
+      + '</select>'
+      + '</div>';
+
+    // Divider
+    html += '<hr class="batch-divider">';
+
+    // 素材筛选
+    html += '<div class="batch-section-label">素材筛选</div>';
+
+    // Logic + search content
+    var kwInputs = '';
+    for (var k = 0; k < b.keywords.length; k++) {
+      kwInputs += '<input type="text" class="kw-input" data-batch-index="' + index + '" data-kw-index="' + k + '" placeholder="搜索内容' + (k + 1) + '" value="' + escapeHTML(b.keywords[k]) + '">';
+      if (b.keywords.length > 1) {
+        kwInputs += '<button class="remove-kw-btn" onclick="removeKeyword(' + index + ',' + k + ')" title="移除">×</button>';
+      }
+    }
+
+    var logicTip = '<span class="info-tip">?<span class="tip-popup"><b>同时包含</b>：所有搜索词必须同时出现在同一结果中（AND）。<br>适合精确交叉筛选，如搜"营销素材"且"产品"同时存在的文档。<br><br><b>单独搜索</b>：每个搜索词独立召回，结果合并去重（OR）。<br>适合搜索互不包含的独立内容，如"A股策略"和"全球宏观"是两份不同的周报板块。</span></span>';
+
+    html += '<div class="batch-field-row">'
+      + '<span style="font-size:12px;color:#888;">逻辑</span>'
+      + '<select onchange="changeLogic(' + index + ', this.value)" style="padding:5px 6px;border:1px solid #d0d5dd;border-radius:4px;font-size:11px;background:#fff;cursor:pointer;">'
+      + '<option value="single"' + (b.logic === 'single' ? ' selected' : '') + '>单独搜索</option>'
+      + '<option value="and"' + (b.logic === 'and' ? ' selected' : '') + '>同时包含</option>'
+      + '</select>'
+      + ' ' + logicTip
+      + '</div>';
+
+    html += '<div class="batch-field-row">'
+      + '<span style="font-size:12px;color:#888;">搜索内容</span>'
+      + '<span class="kw-group">' + kwInputs + '</span>'
+      + '<button class="add-kw-btn" onclick="addKeyword(' + index + ')">＋ 添加搜索词</button>'
+      + '</div>';
+
+    // Date + Type (same row)
+    var typeDisabled = isContentMode ? ' disabled' : '';
+    var typeLock = isContentMode ? '<span class="field-locked">🔒 搜内容时禁用</span>' : '';
+    html += '<div class="batch-field-row">'
+      + '<span style="font-size:12px;color:#888;">日期</span>'
+      + '<input type="date" style="padding:5px 6px;border:1px solid #d0d5dd;border-radius:4px;font-size:11px;width:130px;" data-batch-index="' + index + '" data-field="dateStart" value="' + (b.dateStart || '') + '">'
+      + '<span style="font-size:12px;color:#888;">~</span>'
+      + '<input type="date" style="padding:5px 6px;border:1px solid #d0d5dd;border-radius:4px;font-size:11px;width:130px;" data-batch-index="' + index + '" data-field="dateEnd" value="' + (b.dateEnd || '') + '">'
+      + '<span style="font-size:12px;color:#888;margin-left:8px;">类型</span>'
+      + '<select onchange="updateBatchTypes(' + index + ', this.value)" style="padding:5px 6px;border:1px solid #d0d5dd;border-radius:4px;font-size:11px;background:#fff;cursor:pointer;"' + typeDisabled + '>'
+      + '<option value=""' + (b.types.length === 0 ? ' selected' : '') + '>全部类型</option>'
+      + '<option value="DOCX,DOC"' + (b.types.indexOf('DOCX') >= 0 ? ' selected' : '') + '>Word 文档</option>'
+      + '<option value="PDF"' + (b.types.indexOf('PDF') >= 0 ? ' selected' : '') + '>PDF 文档</option>'
+      + '<option value="PPTX"' + (b.types.indexOf('PPTX') >= 0 ? ' selected' : '') + '>PPT 演示</option>'
+      + '<option value="XLSX"' + (b.types.indexOf('XLSX') >= 0 ? ' selected' : '') + '>Excel 表格</option>'
+      + '<option value="TXT"' + (b.types.indexOf('TXT') >= 0 ? ' selected' : '') + '>文本文件</option>'
+      + '</select>'
+      + typeLock
+      + '</div>';
+
+  } else {
+    // Web search mode — simplified textarea
+    html += '<hr class="batch-divider">';
+    html += '<div class="batch-section-label">搜索内容</div>';
+    html += '<textarea class="web-search-textarea" data-batch-index="' + index + '" data-field="webQuery" placeholder="输入一段话描述你想搜索的内容，比如"最近一周A股市场的热点新闻和板块轮动趋势..."">'
+      + escapeHTML(b.webQuery || '') + '</textarea>';
+  }
+
+  // Add batch button at bottom of last batch
+  if (index === batches.length - 1) {
+    html += '<div style="margin-top:4px;"><button class="batch-add-btn" onclick="addBatch(' + index + ')">＋ 添加批次</button></div>';
+  }
+
+  html += '</div>';
+  return html;
 }
 
 function escapeHTML(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
+function setSourceType(index, type) {
+  collectBatchData(index);
+  batches[index].sourceType = type;
+  if (type === 'web') {
+    batches[index].searchMode = 'file';
+    if (!batches[index].webQuery) batches[index].webQuery = '';
+  }
+  renderAllBatches();
+}
+
+function setSearchMode(index, mode) {
+  collectBatchData(index);
+  batches[index].searchMode = mode;
+  if (mode === 'content') {
+    batches[index].types = [];
+  }
+  renderAllBatches();
+}
+
+function onKbChange(index, kbName) {
+  collectBatchData(index);
+  batches[index].kbName = kbName;
+  // Reset file selection when KB changes
+  batches[index].targetFile = '';
+  renderAllBatches();
+}
+
 function addBatch(afterIndex) {
   collectBatchData(afterIndex);
-  batches.splice(afterIndex + 1, 0, { logic: 'single', keywords: [''], source: 'all', dateStart: '', dateEnd: '', types: [] });
+  batches.splice(afterIndex + 1, 0, {
+    sourceType: 'kb', kbName: '', targetFile: '', searchMode: 'file',
+    logic: 'single', keywords: [''], dateStart: '', dateEnd: '', types: [], webQuery: ''
+  });
   renderAllBatches();
 }
 
@@ -738,28 +899,32 @@ function changeLogic(batchIndex, newLogic) {
   renderAllBatches();
 }
 
-function updateBatchSource(index, value) {
-  batches[index].source = value;
-}
-
 function updateBatchTypes(index, value) {
   batches[index].types = value ? value.split(',') : [];
 }
 
+function updateBatchField(index, field, value) {
+  batches[index][field] = value;
+}
+
 function collectBatchData(index) {
-  // Read keyword inputs
+  var b = batches[index];
+  // Keywords
   var kwInputs = document.querySelectorAll('.kw-input[data-batch-index="' + index + '"]');
   kwInputs.forEach(function(inp) {
     var ki = parseInt(inp.dataset.kwIndex);
-    if (ki >= 0 && ki < batches[index].keywords.length) {
-      batches[index].keywords[ki] = inp.value;
+    if (ki >= 0 && ki < b.keywords.length) {
+      b.keywords[ki] = inp.value;
     }
   });
-  // Read date inputs
+  // Dates
   var ds = document.querySelector('[data-batch-index="' + index + '"][data-field="dateStart"]');
   var de = document.querySelector('[data-batch-index="' + index + '"][data-field="dateEnd"]');
-  if (ds) batches[index].dateStart = ds.value;
-  if (de) batches[index].dateEnd = de.value;
+  if (ds) b.dateStart = ds.value;
+  if (de) b.dateEnd = de.value;
+  // Web query
+  var wq = document.querySelector('[data-batch-index="' + index + '"][data-field="webQuery"]');
+  if (wq) b.webQuery = wq.value;
 }
 
 function collectAllBatchData() {
@@ -768,34 +933,33 @@ function collectAllBatchData() {
   }
 }
 
+// ===== FORMAT FILTER =====
 function toggleFilter(type) {
   var target = document.getElementById(type === 'format' ? 'formatDropdown' : '');
   if (!target) return;
-  var isOpen = target.classList.contains('show');
-  if (!isOpen) target.classList.add('show');
-  else target.classList.remove('show');
+  target.classList.toggle('show');
 }
 
-// Format filter - two level
 function updateFormatLevel2(type) {
-  const level2 = document.getElementById('formatLevel2');
-  const formatOptions = {
-    h5: ['节日热点', '政策解读', '产品发布', '活动推广'],
+  var level2 = document.getElementById('formatLevel2');
+  var opts = {
+    h5: ['产业链格式', '节日热点', '政策解读', '产品发布'],
     bid: ['技术标格式', '商务标格式', '简易标格式'],
-    report: ['深度研报', '行业简报', '公司点评'],
-    poster: ['产品海报', '活动海报', '品牌海报']
+    marketing: ['通用格式', '周报提炼格式'],
+    report: ['深度研报', '行业简报', '公司点评']
   };
-  const opts = formatOptions[type] || formatOptions.bid;
-  level2.innerHTML = opts.map((o, i) =>
-    `<label><input type="checkbox" class="format-cb" value="${type}-${i}" ${i===0?'checked':''}> ${o}</label>`
-  ).join('');
+  var items = opts[type] || opts.bid;
+  level2.innerHTML = items.map(function(o, i) {
+    return '<label><input type="checkbox" class="format-cb" value="' + type + '-' + i + '"' + (i === 0 ? ' checked' : '') + '> ' + o + '</label>';
+  }).join('');
 }
 
 function applyFormatFilter() {
-  const level1 = document.querySelector('input[name="formatLevel1"]:checked').value;
-  const checked = [...document.querySelectorAll('.format-cb:checked')];
-  const level1Names = { h5: 'H5', bid: '标书', report: '研报', poster: '海报' };
-  const label = level1Names[level1] + (checked.length > 0 ? '·' + checked[0].parentElement.textContent.trim() : '');
+  var level1 = document.querySelector('input[name="formatLevel1"]:checked');
+  if (!level1) return;
+  var checked = [].slice.call(document.querySelectorAll('.format-cb:checked'));
+  var names = { h5: 'H5', bid: '标书', marketing: '营销话术', report: '研报' };
+  var label = names[level1.value] + (checked.length > 0 ? '·' + checked[0].parentElement.textContent.trim() : '');
   document.getElementById('formatFilterLabel').textContent = label;
   document.getElementById('formatFilterBtn').classList.add('active');
   document.getElementById('formatDropdown').classList.remove('show');
@@ -806,79 +970,79 @@ function resetFormatFilter() {
   document.getElementById('formatFilterBtn').classList.remove('active');
 }
 
-// ===== RIGHT PANEL — file type dropdown =====
+// ===== RIGHT PANEL — file type filter =====
 function toggleRightTypeDropdown() {
   document.getElementById('rightTypeDropdown').classList.toggle('show');
 }
 
 function applyRightTypeFilter() {
-  const checked = [...document.querySelectorAll('.right-type-cb:checked')].map(cb => cb.value);
-  const label = document.getElementById('rightTypeLabel');
-  const btn = document.getElementById('rightTypeBtn');
+  var checked = [].slice.call(document.querySelectorAll('.right-type-cb:checked')).map(function(cb) { return cb.value; });
+  var label = document.getElementById('rightTypeLabel');
+  var btn = document.getElementById('rightTypeBtn');
   if (checked.length === 0) {
-    label.textContent = '无';
-    btn.classList.add('active');
+    label.textContent = '无'; btn.classList.add('active');
   } else if (checked.length === 6) {
-    label.textContent = '全部';
-    btn.classList.remove('active');
+    label.textContent = '全部'; btn.classList.remove('active');
   } else {
-    label.textContent = checked.join('/');
-    btn.classList.add('active');
+    label.textContent = checked.join('/'); btn.classList.add('active');
   }
   document.getElementById('rightTypeDropdown').classList.remove('show');
   filterMaterialsByType(checked);
 }
 
 function resetRightTypeFilter() {
-  document.querySelectorAll('.right-type-cb').forEach(cb => cb.checked = true);
+  document.querySelectorAll('.right-type-cb').forEach(function(cb) { cb.checked = true; });
   document.getElementById('rightTypeLabel').textContent = '全部';
   document.getElementById('rightTypeBtn').classList.remove('active');
   filterMaterialsByType([]);
 }
 
 function filterMaterialsByType(types) {
-  document.querySelectorAll('.material-card').forEach(card => {
-    const meta = card.querySelector('.material-meta');
+  document.querySelectorAll('.material-card').forEach(function(card) {
+    var meta = card.querySelector('.material-meta');
     if (!meta) return;
     if (types.length === 0 || types.length === 6) {
       card.style.display = '';
     } else {
-      card.style.display = types.some(t => meta.textContent.includes(t)) ? '' : 'none';
+      card.style.display = types.some(function(t) { return meta.textContent.indexOf(t) >= 0; }) ? '' : 'none';
     }
   });
 }
 
 // ===== RIGHT PANEL — sort dropdowns =====
 function toggleSortDropdown(type) {
-  // Close other sort dropdown
-  const other = type === 'relevance' ? 'dateDropdown' : 'relevanceDropdown';
+  var other = type === 'relevance' ? 'dateDropdown' : 'relevanceDropdown';
   document.getElementById(other).classList.remove('show');
   document.getElementById(type + 'Dropdown').classList.toggle('show');
 }
 
 function selectSortDirection(type, order, label, el) {
-  // Update dropdown active state
-  const dropdown = document.getElementById(type + 'Dropdown');
-  dropdown.querySelectorAll('div').forEach(d => d.classList.remove('active'));
+  var dropdown = document.getElementById(type + 'Dropdown');
+  dropdown.querySelectorAll('div').forEach(function(d) { d.classList.remove('active'); });
   el.classList.add('active');
-  // Update chip text
-  const chip = document.getElementById(type + 'Chip');
-  const fieldName = type === 'relevance' ? '相关性' : '创建日期';
+  var chip = document.getElementById(type + 'Chip');
+  var fieldName = type === 'relevance' ? '相关性' : '创建日期';
   chip.textContent = fieldName + '·' + label + ' ▾';
-  // Close dropdown
   dropdown.classList.remove('show');
 }
 
-// ===== MATERIAL INTERACTIONS =====
+// ===== RIGHT PANEL — content =====
 function toggleBatch(header) {
   header.classList.toggle('collapsed');
-  const items = header.nextElementSibling;
-  items.style.display = items.style.display === 'none' ? '' : 'none';
+  var items = header.nextElementSibling;
+  if (items) items.style.display = items.style.display === 'none' ? '' : 'none';
 }
 
 function toggleExpand(id, btn) {
-  const el = document.getElementById(id);
-  const isOpen = el.classList.contains('show');
+  var el = document.getElementById(id);
+  var isOpen = el.classList.contains('show');
+  el.classList.toggle('show');
+  btn.textContent = isOpen ? '展开 ▾' : '收起 ▾';
+}
+
+function toggleSnippetExpand(id, btn) {
+  var el = document.getElementById(id);
+  var isOpen = el.classList.contains('show');
   el.classList.toggle('show');
   btn.textContent = isOpen ? '展开 ▾' : '收起 ▾';
 }
@@ -887,24 +1051,29 @@ function resetRightPanel() {
   document.getElementById('rightNormal').style.display = 'none';
   document.getElementById('rightEmpty').style.display = '';
   document.getElementById('rightNoResults').style.display = 'none';
-  // Clear all dynamically created batches
   document.getElementById('rightNormal').innerHTML = '';
-  // Disable generate button
-  const genBtn = document.getElementById('generateBtn');
+  var genBtn = document.getElementById('generateBtn');
   genBtn.disabled = true;
   genBtn.classList.add('disabled');
-  document.getElementById('selectedCount').textContent = '已选总计：0 份';
+  updateSelectedCount();
   searchCount = 0;
   materialIdCounter = 0;
+  currentSearchMode = 'file';
 }
 
-function updateSelection() {
-  const checked = document.querySelectorAll('.material-card input[type="checkbox"]:checked').length;
-  document.getElementById('selectedCount').textContent = '已选总计：' + checked + ' 份';
+function clearResults() {
+  document.getElementById('resultContent').innerHTML = '<div class="right-empty" id="resultEmpty"><div class="empty-icon">📝</div><div>请先搜索素材并勾选，然后点击"生成"</div></div>';
+}
 
-  // Toggle generate button
-  const genBtn = document.getElementById('generateBtn');
-  if (checked === 0) {
+function updateSelectedCount() {
+  var fileChecked = document.querySelectorAll('.material-card input[type="checkbox"]:checked').length;
+  var snippetChecked = document.querySelectorAll('.snippet-card input[type="checkbox"]:checked').length;
+  var total = fileChecked + snippetChecked;
+  var unit = currentSearchMode === 'content' ? ' 段' : ' 份';
+  document.getElementById('selectedCount').textContent = '已选总计：' + total + unit;
+
+  var genBtn = document.getElementById('generateBtn');
+  if (total === 0) {
     genBtn.disabled = true;
     genBtn.classList.add('disabled');
   } else {
@@ -913,28 +1082,29 @@ function updateSelection() {
   }
 
   // Update card highlighting
-  document.querySelectorAll('.material-card').forEach(card => {
-    const cb = card.querySelector('input[type="checkbox"]');
-    if (cb.checked) card.classList.add('selected');
+  document.querySelectorAll('.material-card').forEach(function(card) {
+    var cb = card.querySelector('input[type="checkbox"]');
+    if (cb && cb.checked) card.classList.add('selected');
+    else card.classList.remove('selected', 'highlight');
+  });
+  document.querySelectorAll('.snippet-card').forEach(function(card) {
+    var cb = card.querySelector('input[type="checkbox"]');
+    if (cb && cb.checked) card.classList.add('selected');
     else card.classList.remove('selected', 'highlight');
   });
 }
 
 // ===== SOURCE TRACING =====
 function traceSource(num) {
-  // Remove previous highlights
-  document.querySelectorAll('.material-card.highlight').forEach(c => c.classList.remove('highlight'));
+  document.querySelectorAll('.material-card.highlight, .snippet-card.highlight').forEach(function(c) { c.classList.remove('highlight'); });
 
-  // Map source number to a material card (1-based → Nth card in newest batch)
-  var allCards = document.querySelectorAll('#rightNormal .material-card');
+  var allCards = document.querySelectorAll('#rightNormal .material-card, #rightNormal .snippet-card');
   var idx = num - 1;
   if (idx >= 0 && idx < allCards.length) {
     var card = allCards[idx];
     card.classList.add('highlight');
     card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-    // Expand the card
-    var expEl = card.querySelector('.material-expanded');
+    var expEl = card.querySelector('.material-expanded, .snippet-expanded');
     if (expEl && !expEl.classList.contains('show')) {
       expEl.classList.add('show');
       var btn = card.querySelector('.expand-btn');
@@ -945,95 +1115,63 @@ function traceSource(num) {
 
 // ===== GENERATE =====
 function handleGenerate() {
-  const checked = document.querySelectorAll('.material-card input[type="checkbox"]:checked');
-  if (checked.length === 0) {
+  var fileChecked = document.querySelectorAll('.material-card input[type="checkbox"]:checked').length;
+  var snippetChecked = document.querySelectorAll('.snippet-card input[type="checkbox"]:checked').length;
+  if (fileChecked + snippetChecked === 0) {
     document.getElementById('validationModal').classList.add('show');
     return;
   }
 
-  // Show generating state
-  const resultContent = document.getElementById('resultContent');
-  resultContent.innerHTML = `
-    <div class="generating">
-      <span class="spinner"></span> 正在生成中...
-    </div>
-  `;
+  var resultContent = document.getElementById('resultContent');
+  resultContent.innerHTML = '<div class="generating"><span class="spinner"></span> 正在生成中...</div>';
 
-  // Simulate generation (3 seconds)
-  setTimeout(() => {
-    // Simulate 80% success, 20% failure
+  setTimeout(function() {
     if (Math.random() > 0.2) {
-      resultContent.innerHTML = `
-        <div class="result-item">
-          本项目旨在为客户提供一套完整的信息化解决方案，涵盖基础设施建设、软件平台部署及运维服务...<span class="source-tag" onclick="traceSource(1)">[①]</span>
-        </div>
-        <div class="result-item">
-          技术方案采用微服务架构设计，基于Spring Cloud Alibaba生态构建，确保系统的高可用性和可扩展性。数据库层面采用MySQL集群搭配Redis缓存...<span class="source-tag" onclick="traceSource(2)">[②]</span>
-        </div>
-        <div class="result-item">
-          实施计划分为三个阶段：第一阶段完成基础环境搭建和核心模块开发，第二阶段进行系统集成和联调测试，第三阶段上线部署及试运行...<span class="source-tag" onclick="traceSource(3)">[③]</span>
-        </div>
-        <div class="result-actions">
-          <button onclick="alert('进入编辑模式')">编辑</button>
-          <button onclick="copyResults()">复制</button>
-          <div class="export-dropdown">
-            <button onclick="toggleExportMenu()" id="exportBtn">导出 ▾</button>
-            <div class="export-menu" id="exportMenu">
-              <div onclick="alert('导出为 TXT')">TXT</div>
-              <div onclick="alert('导出为 Word')">Word</div>
-            </div>
-          </div>
-          <button onclick="regenerate()">重新生成</button>
-        </div>
-      `;
+      resultContent.innerHTML = ''
+        + '<div class="result-item">本项目旨在为客户提供一套完整的信息化解决方案，涵盖基础设施建设、软件平台部署及运维服务...<span class="source-tag" onclick="traceSource(1)">[①]</span></div>'
+        + '<div class="result-item">技术方案采用微服务架构设计，基于Spring Cloud Alibaba生态构建，确保系统的高可用性和可扩展性。数据库层面采用MySQL集群搭配Redis缓存...<span class="source-tag" onclick="traceSource(2)">[②]</span></div>'
+        + '<div class="result-item">实施计划分为三个阶段：第一阶段完成基础环境搭建和核心模块开发，第二阶段进行系统集成和联调测试，第三阶段上线部署及试运行...<span class="source-tag" onclick="traceSource(3)">[③]</span></div>'
+        + '<div class="result-actions">'
+        + '<button onclick="alert(\'进入编辑模式\')">编辑</button>'
+        + '<button onclick="copyResults()">复制</button>'
+        + '<div class="export-dropdown"><button onclick="toggleExportMenu()" id="exportBtn">导出 ▾</button>'
+        + '<div class="export-menu" id="exportMenu"><div onclick="alert(\'导出为 TXT\')">TXT</div><div onclick="alert(\'导出为 Word\')">Word</div></div></div>'
+        + '<button onclick="regenerate()">重新生成</button>'
+        + '</div>';
     } else {
-      resultContent.innerHTML = `
-        <div class="gen-error">
-          <div style="font-size:28px;margin-bottom:8px;">⚠</div>
-          <div>生成失败</div>
-          <div style="font-size:12px;color:#999;margin-top:4px;">原因：接口超时</div>
-          <button onclick="handleGenerate()">重试</button>
-        </div>
-      `;
+      resultContent.innerHTML = '<div class="gen-error"><div style="font-size:28px;margin-bottom:8px;">⚠</div><div>生成失败</div><div style="font-size:12px;color:#999;margin-top:4px;">原因：接口超时</div><button onclick="handleGenerate()">重试</button></div>';
     }
   }, 3000);
 }
 
-function regenerate() {
-  handleGenerate();
-}
+function regenerate() { handleGenerate(); }
 
 function copyResults() {
-  const texts = [...document.querySelectorAll('.result-item')].map(el => el.textContent).join('\n\n');
-  navigator.clipboard.writeText(texts).then(() => alert('已复制到剪贴板'));
+  var texts = [].slice.call(document.querySelectorAll('.result-item')).map(function(el) { return el.textContent; }).join('\n\n');
+  navigator.clipboard.writeText(texts).then(function() { alert('已复制到剪贴板'); });
 }
 
 function toggleExportMenu() {
-  document.getElementById('exportMenu').classList.toggle('show');
+  var menu = document.getElementById('exportMenu');
+  if (menu) menu.classList.toggle('show');
 }
 
-// ===== SAVE CONTENT/FORMAT PROMPT =====
-function saveContentPrompt() {
-  alert('内容提示词已保存');
-}
-
-function saveFormatTemplate() {
-  alert('输出格式模板已保存');
-}
+// ===== SAVE PROMPTS =====
+function saveContentPrompt() { alert('内容提示词已保存'); }
+function saveFormatTemplate() { alert('输出格式模板已保存'); }
 
 // ===== TEMPLATE SAVE MODAL =====
 function openSaveTemplateModal() {
   var tname = activeTemplate ? activeTemplate.name : '自定义';
-  document.querySelector('#saveTemplateModal .modal-title').textContent =
-    '模板"' + tname + '"已被修改';
+  document.querySelector('#saveTemplateModal .modal-title').textContent = '模板"' + tname + '"已被修改';
 
   var overwriteLabel = document.querySelector('#saveTemplateModal .modal-options label:first-child');
   var overwriteRadio = overwriteLabel.querySelector('input');
   if (activeTemplate) {
     overwriteLabel.style.display = '';
     overwriteRadio.disabled = false;
-    overwriteLabel.childNodes.forEach(node => {
-      if (node.nodeType === 3 && node.textContent.includes('覆盖原版本')) {
+    overwriteLabel.childNodes.forEach(function(node) {
+      if (node.nodeType === 3 && node.textContent.indexOf('覆盖原版本') >= 0) {
         node.textContent = ' 覆盖原版本 (V' + activeTemplate.version + ')';
       }
     });
@@ -1047,31 +1185,30 @@ function openSaveTemplateModal() {
   document.getElementById('saveTemplateModal').classList.add('show');
 }
 
-// Template data store for saved custom templates
-let customTemplateStore = {};
-let customTemplateCounter = 0;
+var customTemplateStore = {};
+var customTemplateCounter = 0;
 
 function confirmSaveTemplate() {
-  const mode = document.querySelector('input[name="saveMode"]:checked').value;
+  var mode = document.querySelector('input[name="saveMode"]:checked').value;
   document.getElementById('saveTemplateModal').classList.remove('show');
 
   if (mode === 'new') {
-    const name = document.getElementById('newTemplateName').value || '我的自定义模板';
+    var name = document.getElementById('newTemplateName').value || '我的自定义模板';
     customTemplateCounter++;
-    const sceneId = 'custom-' + customTemplateCounter;
+    var sceneId = 'custom-' + customTemplateCounter;
 
-    // Store template data
     collectAllBatchData();
     customTemplateStore[sceneId] = {
       name: name,
       batches: JSON.parse(JSON.stringify(batches)),
+      contentTemplate: document.getElementById('contentTemplate').value,
       contentPrompt: document.getElementById('contentPrompt').value,
-      formatPrompt: document.getElementById('formatPrompt').value
+      formatPrompt: document.getElementById('formatPrompt').value,
+      deepThink: document.getElementById('deepThink').checked
     };
 
-    // Add to dropdown list
-    const list = document.getElementById('customTemplateList');
-    const div = document.createElement('div');
+    var list = document.getElementById('customTemplateList');
+    var div = document.createElement('div');
     div.className = 'scene-option selected';
     div.dataset.scene = sceneId;
     div.dataset.version = '1';
@@ -1079,46 +1216,36 @@ function confirmSaveTemplate() {
     div.addEventListener('click', function() { selectCustomTemplate(this); });
     list.appendChild(div);
 
-    // Update active template
     activeTemplate = { scene: sceneId, name: name, version: 1, isCustom: true };
-
-    // Update top bar
     document.getElementById('topVersionBadge').style.display = '';
     document.getElementById('topVersionBadge').textContent = 'V1';
     document.getElementById('topSceneName').textContent = name;
-
-    // Deselect others
-    document.querySelectorAll('#presetSceneList .scene-option').forEach(o => o.classList.remove('selected'));
+    document.querySelectorAll('#presetSceneList .scene-option').forEach(function(o) { o.classList.remove('selected'); });
     document.querySelector('[data-scene="custom"]').classList.remove('selected');
 
     document.getElementById('savedTemplateName').textContent = name;
     document.getElementById('savedModal').classList.add('show');
   } else {
-    // Increment version
     activeTemplate.version += 1;
-    const newVersion = 'V' + activeTemplate.version;
-
-    // Update top bar badge
-    document.getElementById('topVersionBadge').textContent = newVersion;
-
-    // Update badge in the dropdown list
-    const selector = activeTemplate.isCustom ? '#customTemplateList' : '#presetSceneList';
-    const option = document.querySelector(selector + ' .scene-option.selected');
+    document.getElementById('topVersionBadge').textContent = 'V' + activeTemplate.version;
+    var selector = activeTemplate.isCustom ? '#customTemplateList' : '#presetSceneList';
+    var option = document.querySelector(selector + ' .scene-option.selected');
     if (option) {
       option.dataset.version = activeTemplate.version;
-      option.querySelector('.version-badge').textContent = newVersion;
+      var badge = option.querySelector('.version-badge');
+      if (badge) badge.textContent = 'V' + activeTemplate.version;
     }
-
-    alert('已覆盖原版本，版本已更新为 ' + newVersion);
+    alert('已覆盖原版本，版本已更新为 V' + activeTemplate.version);
   }
 }
 
 // ===== SEARCH =====
-let searchCount = 0;
-let materialIdCounter = 0;
+var searchCount = 0;
+var materialIdCounter = 0;
+var currentSearchMode = 'file';
 
 // Demo material pools
-const DEMO_POOL_A = [
+var DEMO_POOL_A = [
   { n:'技术标书范本.docx',      t:'📄 DOCX', d:'2023-09', r:92, p:'...关于技术标书撰写的标准模板，包含完整章节结构...', e:'<p>第一章 总则</p><p>第二章 技术规范</p><div class="match-highlight">█ 第三章 项目实施方案<br>█ "包括需求分析、系统设计、开发测试、部署上线四个阶段..."</div>' },
   { n:'系统架构说明.pdf',        t:'📕 PDF',  d:'2023-07', r:85, p:'...系统整体架构设计文档，涵盖前后端技术选型...', e:'' },
   { n:'项目实施管理办法.docx',   t:'📄 DOCX', d:'2023-06', r:80, p:'...项目管理流程规范，包括进度、质量、风险管理...', e:'<div class="match-highlight">█ 第三章 质量管理<br>█ "建立三级质量审核机制..."</div>' },
@@ -1129,10 +1256,10 @@ const DEMO_POOL_A = [
   { n:'验收测试方案.docx',       t:'📄 DOCX', d:'2023-01', r:65, p:'...验收测试标准与用例设计...', e:'' }
 ];
 
-const DEMO_POOL_B = [
-  { n:'技术方案模板.docx',       t:'📄 DOCX', d:'2024-03', r:95, p:'...基于微服务架构的技术方案设计，涵盖服务治理、链路追踪、配置中心...', e:'<p>第一章 项目背景与需求分析</p><p>第二章 技术架构设计</p><div class="match-highlight">█ 第三章 微服务实施方案<br>█ "基于Spring Cloud Alibaba的微服务体系，包括Nacos注册中心、Sentinel流量控制、Gateway网关..."</div><p>第四章 部署与运维方案</p><p>第五章 项目保障措施</p>' },
-  { n:'实施案例集.pptx',         t:'📊 PPTX', d:'2024-01', r:88, p:'', e:'<p>案例一：某金融企业数字化转型项目</p><p>案例二：政务云平台建设项目</p><div class="match-highlight">█ 案例三：大型集团ERP升级项目<br>█ "成功交付的核心要素包括充分的需求调研、合理的架构设计..."</div>' },
-  { n:'报价参考模板.xlsx',       t:'📈 XLSX', d:'2024-06', r:82, p:'', e:'<p>模块一：基础平台 — ¥500,000</p><p>模块二：数据分析引擎 — ¥350,000</p><div class="match-highlight">█ 模块三：定制化开发服务 — ¥280,000<br>█ "包含需求分析、设计开发、测试部署等全流程服务"</div>' },
+var DEMO_POOL_B = [
+  { n:'技术方案模板.docx',       t:'📄 DOCX', d:'2024-03', r:95, p:'...基于微服务架构的技术方案设计，涵盖服务治理、链路追踪、配置中心...', e:'<p>第一章 项目背景与需求分析</p><p>第二章 技术架构设计</p><div class="match-highlight">█ 第三章 微服务实施方案<br>█ "基于Spring Cloud Alibaba的微服务体系..."</div>' },
+  { n:'实施案例集.pptx',         t:'📊 PPTX', d:'2024-01', r:88, p:'', e:'<p>案例一：某金融企业数字化转型项目</p><div class="match-highlight">█ 案例三：大型集团ERP升级项目<br>█ "成功交付的核心要素包括充分的需求调研..."</div>' },
+  { n:'报价参考模板.xlsx',       t:'📈 XLSX', d:'2024-06', r:82, p:'', e:'<p>模块一：基础平台 — ¥500,000</p><div class="match-highlight">█ 模块三：定制化开发服务 — ¥280,000</div>' },
   { n:'合规审核checklist.doc',   t:'📄 DOC',  d:'2024-02', r:76, p:'...合规审核要点清单，涵盖数据安全、隐私保护等...', e:'' },
   { n:'项目管理制度.pdf',        t:'📕 PDF',  d:'2023-11', r:71, p:'...项目管理制度文件，含组织架构与职责划分...', e:'' },
   { n:'性能测试报告.xlsx',       t:'📈 XLSX', d:'2024-05', r:69, p:'...系统性能压测报告，TPS与响应时间数据...', e:'' },
@@ -1142,9 +1269,16 @@ const DEMO_POOL_B = [
   { n:'验收报告模板.docx',       t:'📄 DOCX', d:'2024-09', r:57, p:'...项目验收报告标准模板...', e:'' }
 ];
 
-const BATCH_LABELS = ['第一批', '第二批', '第三批', '第四批', '第五批'];
+// Text snippet demo data
+var DEMO_SNIPPETS = [
+  { source: 'A股策略周报', date: '2026-06-07', text: '全A：【风险偏好抬升】本周A股市场整体呈现震荡上行态势，沪指周涨幅2.3%...', full: '全A：【风险偏好抬升】本周A股市场整体呈现震荡上行态势，沪指周涨幅2.3%，深成指涨3.1%，创业板指涨4.5%。市场风险偏好明显抬升，两市日均成交额重回万亿上方。\n\n结构：【AI从算力主线向应用端扩散】本周AI板块内部出现明显轮动，算力主线出现高位震荡，应用端如AI+医疗、AI+教育等方向开始获得资金关注。\n\n外资动向：北向资金本周累计净流入超200亿元，为近8周最高，主要集中在新能源和大消费板块。' },
+  { source: '全球宏观周报', date: '2026-06-07', text: '美联储"鹰派按兵不动"：6月FOMC会议维持利率不变，但点阵图显示年内仍有两次加息可能...', full: '美联储"鹰派按兵不动"：6月FOMC会议维持利率不变，但点阵图显示年内仍有两次加息可能。鲍威尔强调"通胀回落仍需时间"，市场对降息时点的预期从Q3推迟至Q4。\n\n四大云厂商财报：AWS、Azure、GCP、阿里云Q1合计营收同比增长22%，AI相关收入占比持续提升，资本开支指引普遍上修。\n\n欧洲：ECB加息25bp至4.0%，拉加德表示"还有更多工作要做"，欧元区核心通胀仍具黏性。' },
+  { source: '行业研究周报', date: '2026-06-07', text: '【半导体】台积电Q2指引超预期，先进封装产能紧缺持续，CoWoS扩产幅度达120%...', full: '【半导体】台积电Q2指引超预期，先进封装产能紧缺持续，CoWoS扩产幅度达120%。国内方面，中芯国际28nm良率稳步提升，国产替代逻辑持续强化。\n\n【新能源】光伏产业链价格企稳，硅料价格触底反弹5%，组件环节开工率回升。储能方面，国内6月招标量创年内新高。\n\n【消费】端午假期旅游数据超2019年同期20%，离岛免税销售额同比增长35%。' }
+];
 
-function createBatchHTML(keyword, batchIndex, materials) {
+var BATCH_LABELS = ['第一批', '第二批', '第三批', '第四批', '第五批'];
+
+function createBatchFileHTML(keyword, batchIndex, materials) {
   var label = BATCH_LABELS[batchIndex - 1] || ('第' + batchIndex + '批');
   var cards = '';
   materials.forEach(function(m) {
@@ -1153,7 +1287,7 @@ function createBatchHTML(keyword, batchIndex, materials) {
     var eid = 'e' + materialIdCounter;
     cards += '<div class="material-card" id="' + sid + '">'
       + '<div class="material-card-header">'
-      + '<input type="checkbox">'
+      + '<input type="checkbox" onchange="updateSelectedCount()">'
       + '<span class="material-name">' + m.n + '</span>'
       + '<span class="material-meta">' + m.t + ' · ' + m.d + '</span>'
       + '<span class="material-relevance">相关性：' + m.r + '%</span>'
@@ -1166,7 +1300,32 @@ function createBatchHTML(keyword, batchIndex, materials) {
   return '<div class="batch-group">'
     + '<div class="batch-header" onclick="toggleBatch(this)">'
     + '<span class="chevron">▼</span> <span class="batch-label">' + label + ' · "' + keyword + '"</span> <span class="batch-info">· ' + materials.length + '条</span>'
-    + '<span style="margin-left:auto;font-size:12px;color:#4f46e5;">已选 0</span>'
+    + '</div>'
+    + '<div class="batch-items">' + cards + '</div>'
+    + '</div>';
+}
+
+function createBatchSnippetHTML(keyword, batchIndex, snippets) {
+  var label = BATCH_LABELS[batchIndex - 1] || ('第' + batchIndex + '批');
+  var cards = '';
+  snippets.forEach(function(s) {
+    materialIdCounter++;
+    var sid = 's' + materialIdCounter;
+    var eid = 'se' + materialIdCounter;
+    cards += '<div class="snippet-card" id="' + sid + '">'
+      + '<div class="snippet-card-header">'
+      + '<input type="checkbox" onchange="updateSelectedCount()">'
+      + '<span class="snippet-source">' + s.source + '</span>'
+      + '<span class="snippet-date">' + s.date + '</span>'
+      + '<button class="expand-btn" onclick="toggleSnippetExpand(\'' + eid + '\', this)">展开 ▾</button>'
+      + '</div>'
+      + '<div class="snippet-text">' + s.text + '</div>'
+      + '<div class="snippet-expanded" id="' + eid + '">' + (s.full || s.text) + '</div>'
+      + '</div>';
+  });
+  return '<div class="batch-group">'
+    + '<div class="batch-header" onclick="toggleBatch(this)">'
+    + '<span class="chevron">▼</span> <span class="batch-label">' + label + ' · "' + keyword + '"</span> <span class="batch-info">· ' + snippets.length + '段</span>'
     + '</div>'
     + '<div class="batch-items">' + cards + '</div>'
     + '</div>';
@@ -1175,15 +1334,20 @@ function createBatchHTML(keyword, batchIndex, materials) {
 function doSearch() {
   collectAllBatchData();
 
-  // Validate at least one keyword
-  var hasKeyword = false;
+  // Check if any batch has content to search
+  var hasContent = false;
   for (var i = 0; i < batches.length; i++) {
-    for (var k = 0; k < batches[i].keywords.length; k++) {
-      if (batches[i].keywords[k].trim()) { hasKeyword = true; break; }
+    var b = batches[i];
+    if (b.sourceType === 'web' && b.webQuery && b.webQuery.trim()) { hasContent = true; break; }
+    if (b.sourceType === 'kb') {
+      for (var k = 0; k < b.keywords.length; k++) {
+        if (b.keywords[k].trim()) { hasContent = true; break; }
+      }
+      if (hasContent) break;
     }
-    if (hasKeyword) break;
   }
-  if (!hasKeyword) {
+
+  if (!hasContent) {
     document.getElementById('rightNormal').style.display = 'none';
     document.getElementById('rightEmpty').style.display = '';
     document.getElementById('rightNoResults').style.display = 'none';
@@ -1192,36 +1356,69 @@ function doSearch() {
     return;
   }
 
-  // Save checked state before clearing
+  // Save checked state
   var checkedNames = [];
   document.querySelectorAll('#rightNormal .material-card input[type="checkbox"]:checked').forEach(function(cb) {
     var nameEl = cb.closest('.material-card').querySelector('.material-name');
     if (nameEl) checkedNames.push(nameEl.textContent);
   });
+  var checkedSnippets = [];
+  document.querySelectorAll('#rightNormal .snippet-card input[type="checkbox"]:checked').forEach(function(cb) {
+    var srcEl = cb.closest('.snippet-card').querySelector('.snippet-source');
+    if (srcEl) checkedSnippets.push(srcEl.textContent);
+  });
 
-  // Clear right panel
+  // Clear
   document.getElementById('rightNormal').innerHTML = '';
   searchCount = 0;
   materialIdCounter = 0;
 
-  // Show the right panel
   document.getElementById('rightNormal').style.display = '';
   document.getElementById('rightEmpty').style.display = 'none';
   document.getElementById('rightNoResults').style.display = 'none';
 
+  // Determine search mode from first batch
+  var firstBatch = batches[0];
+  currentSearchMode = (firstBatch.sourceType === 'kb' && firstBatch.searchMode === 'content') ? 'content' : 'file';
+
+  // Update right panel header
+  if (currentSearchMode === 'content') {
+    document.getElementById('rightPanelTitle').textContent = '召回文本片段';
+    document.getElementById('rightTypeGroup').style.display = 'none';
+    document.getElementById('rightSortGroup').style.display = 'none';
+  } else {
+    document.getElementById('rightPanelTitle').textContent = '召回素材列表';
+    document.getElementById('rightTypeGroup').style.display = '';
+    document.getElementById('rightSortGroup').style.display = '';
+  }
+
   // Execute each batch
   batches.forEach(function(batch) {
     searchCount++;
-    var pool = (searchCount % 2 === 1) ? DEMO_POOL_A : DEMO_POOL_B;
-    // Build display keyword: "a & b" for AND, just the keyword for single
-    var displayKW = batch.logic === 'and'
-      ? batch.keywords.filter(function(k) { return k.trim(); }).join(' & ')
-      : (batch.keywords[0] && batch.keywords[0].trim() ? batch.keywords[0].trim() : '(未填关键词)');
-    var html = createBatchHTML(displayKW, searchCount, pool);
-    document.getElementById('rightNormal').insertAdjacentHTML('afterbegin', html);
+    if (batch.sourceType === 'web') {
+      // Web search mode — show web search results as snippet-like cards
+      var displayKW = '联网搜索';
+      var pool = DEMO_SNIPPETS.slice(0, 2);
+      var html = createBatchSnippetHTML(displayKW, searchCount, pool);
+      document.getElementById('rightNormal').insertAdjacentHTML('afterbegin', html);
+      currentSearchMode = 'content';
+    } else if (batch.sourceType === 'kb' && batch.searchMode === 'content') {
+      // KB content search — show text snippets
+      var kw = batch.keywords.filter(function(k) { return k.trim(); }).join(' & ') || '(未填搜索内容)';
+      var html = createBatchSnippetHTML(kw, searchCount, DEMO_SNIPPETS);
+      document.getElementById('rightNormal').insertAdjacentHTML('afterbegin', html);
+    } else {
+      // KB file search — show file cards
+      var pool = (searchCount % 2 === 1) ? DEMO_POOL_A : DEMO_POOL_B;
+      var displayKW = batch.logic === 'and'
+        ? batch.keywords.filter(function(k) { return k.trim(); }).join(' & ')
+        : (batch.keywords[0] && batch.keywords[0].trim() ? batch.keywords[0].trim() : '(未填搜索内容)');
+      var html = createBatchFileHTML(displayKW, searchCount, pool);
+      document.getElementById('rightNormal').insertAdjacentHTML('afterbegin', html);
+    }
   });
 
-  // Restore previously checked selections
+  // Restore checked
   checkedNames.forEach(function(name) {
     document.querySelectorAll('#rightNormal .material-card .material-name').forEach(function(el) {
       if (el.textContent === name) {
@@ -1230,8 +1427,16 @@ function doSearch() {
       }
     });
   });
+  checkedSnippets.forEach(function(src) {
+    document.querySelectorAll('#rightNormal .snippet-card .snippet-source').forEach(function(el) {
+      if (el.textContent === src) {
+        var cb = el.closest('.snippet-card').querySelector('input[type="checkbox"]');
+        if (cb) cb.checked = true;
+      }
+    });
+  });
 
-  updateSelection();
+  updateSelectedCount();
 }
 
 // ===== MODAL CLOSE =====
@@ -1240,48 +1445,47 @@ function closeModal(id) {
 }
 
 // ===== RESIZER DRAG =====
-  (function() {
-    const left = document.getElementById('leftPanel');
-    const resizer = document.getElementById('resizer');
-    const main = document.querySelector('.main');
-    let dragging = false;
+(function() {
+  var left = document.getElementById('leftPanel');
+  var resizer = document.getElementById('resizer');
+  var main = document.querySelector('.main');
+  var dragging = false;
 
-    resizer.addEventListener('mousedown', function(e) {
-      e.preventDefault();
-      dragging = true;
-      resizer.classList.add('active');
-      document.body.style.cursor = 'col-resize';
-      document.body.style.userSelect = 'none';
-    });
+  resizer.addEventListener('mousedown', function(e) {
+    e.preventDefault();
+    dragging = true;
+    resizer.classList.add('active');
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+  });
 
-    document.addEventListener('mousemove', function(e) {
-      if (!dragging) return;
-      const rect = main.getBoundingClientRect();
-      const pct = ((e.clientX - rect.left) / rect.width) * 100;
-      const clamped = Math.min(75, Math.max(18, pct));
-      left.style.width = clamped + '%';
-    });
+  document.addEventListener('mousemove', function(e) {
+    if (!dragging) return;
+    var rect = main.getBoundingClientRect();
+    var pct = ((e.clientX - rect.left) / rect.width) * 100;
+    var clamped = Math.min(75, Math.max(18, pct));
+    left.style.width = clamped + '%';
+  });
 
-    document.addEventListener('mouseup', function() {
-      if (!dragging) return;
-      dragging = false;
-      resizer.classList.remove('active');
-      document.body.style.cursor = '';
-      document.body.style.userSelect = '';
-    });
-  })();
+  document.addEventListener('mouseup', function() {
+    if (!dragging) return;
+    dragging = false;
+    resizer.classList.remove('active');
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+  });
+})();
 
-  // ===== INIT =====
-  // Start in custom mode — clear all preset data
-  clearFormData();
+// ===== INIT =====
+clearFormData();
 
-  // Event delegation for material checkboxes
+// Event delegation for checkboxes
 document.addEventListener('change', function(e) {
-  if (e.target.type === 'checkbox' && e.target.closest('.material-card')) {
-    updateSelection();
+  if ((e.target.type === 'checkbox') && (e.target.closest('.material-card') || e.target.closest('.snippet-card'))) {
+    updateSelectedCount();
   }
 });
-updateSelection();
+updateSelectedCount();
 </script>
 
 </body>
