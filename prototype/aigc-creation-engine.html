@@ -239,7 +239,7 @@ select { cursor: pointer; }
 
 .scene-grid {
   display: grid;
-  grid-template-columns: repeat(3, 260px);
+  grid-template-columns: repeat(4, 240px);
   gap: var(--space-lg);
   margin-bottom: var(--space-xl);
 }
@@ -263,6 +263,22 @@ select { cursor: pointer; }
 .scene-icon { font-size: 40px; margin-bottom: var(--space-sm); line-height: 1; }
 .scene-card h3 { font-size: var(--font-size-md); font-weight: 600; margin-bottom: var(--space-xxs); color: var(--color-text-primary); }
 .scene-card .template-count { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+
+.scene-card-blank {
+  border-style: dashed;
+  border-color: var(--color-accent-light);
+  background: linear-gradient(135deg, #f8faff 0%, #f0f4ff 100%);
+}
+.scene-card-blank:hover {
+  border-color: var(--color-accent);
+  background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+}
+.scene-card-blank .scene-icon { opacity: 0.7; }
+.scene-card-blank .blank-hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-disabled);
+  margin-top: var(--space-xs);
+}
 
 .scene-footer-actions {
   display: flex;
@@ -354,6 +370,82 @@ select { cursor: pointer; }
 .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: var(--space-sm); }
 .toolbar-left .scene-selector select { font-size: var(--font-size-base); font-weight: 500; border: none; padding: 4px 8px; background: transparent; cursor: pointer; }
 .toolbar-left .scene-selector select:focus { box-shadow: none; outline: 2px solid var(--color-border-focus); border-radius: var(--radius-sm); }
+
+/* Workspace template switcher */
+.workspace-template-switcher {
+  position: relative;
+  flex-shrink: 0;
+}
+.btn-template-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-template-switch:hover {
+  border-color: var(--color-accent-light);
+  color: var(--color-text-primary);
+}
+.btn-template-switch .switch-arrow {
+  font-size: 8px;
+  opacity: 0.6;
+}
+.template-switch-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  min-width: 240px;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  z-index: 100;
+}
+.template-switch-menu.hidden { display: none; }
+.template-switch-menu .switch-menu-scene {
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-disabled);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: var(--color-bg-hover);
+  border-bottom: 1px solid var(--color-border);
+}
+.template-switch-menu .switch-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 12px;
+  font-size: var(--font-size-sm);
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--color-border-subtle);
+  cursor: pointer;
+  color: var(--color-text-primary);
+  transition: background var(--transition-fast);
+}
+.template-switch-menu .switch-menu-item:last-child { border-bottom: none; }
+.template-switch-menu .switch-menu-item:hover { background: var(--color-accent-bg); }
+.template-switch-menu .switch-menu-item.active { background: var(--color-accent-bg); }
+.template-switch-menu .switch-menu-item .switch-tpl-version {
+  font-size: 11px;
+  color: var(--color-text-disabled);
+  white-space: nowrap;
+  margin-left: 8px;
+}
 
 .panels-row {
   flex: 1;
@@ -826,6 +918,20 @@ select { cursor: pointer; }
 }
 .file-expand:hover { color: var(--color-text-primary); }
 
+.btn-load-full {
+  background: var(--color-accent-light);
+  color: #fff;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: none;
+  flex-shrink: 0;
+  transition: background var(--transition-fast);
+  margin-left: auto;
+}
+.btn-load-full:hover { background: #2563eb; }
+
 .file-preview {
   margin-top: var(--space-xs);
   padding: var(--space-xs) var(--space-sm);
@@ -1031,7 +1137,7 @@ select { cursor: pointer; }
   border-top: 1px dashed var(--color-border);
   padding: var(--space-sm) 0;
 }
-.selected-materials.collapsed .selected-list { display: none; }
+.selected-materials.collapsed .batch-mat-group:not(:first-of-type) { display: none; }
 
 .selected-header {
   display: flex;
@@ -1042,8 +1148,109 @@ select { cursor: pointer; }
 }
 .selected-header span { font-weight: 500; }
 .selected-header .btn-collapse { margin-left: auto; }
-.selected-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-xs); }
+.selected-list { display: block; margin-top: var(--space-xs); }
 
+/* Batch group in materials area */
+.batch-mat-group {
+  margin-bottom: var(--space-xs);
+}
+.batch-mat-group.hidden { display: none; }
+
+.batch-mat-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  margin-bottom: 4px;
+}
+
+.batch-snippet-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Numbered snippet chip */
+.snippet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--color-accent-bg);
+  border: 1px solid #bfdbfe;
+  font-size: var(--font-size-xs);
+  padding: 3px 8px;
+  border-radius: 14px;
+  white-space: nowrap;
+  cursor: default;
+  transition: all var(--transition-fast);
+}
+.snippet-chip:hover {
+  border-color: var(--color-accent-light);
+  background: #eff6ff;
+}
+.snippet-num {
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.snippet-file {
+  color: var(--color-text-secondary);
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.snippet-chip .chip-remove {
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  padding: 0 2px;
+}
+.snippet-chip .chip-remove:hover { color: var(--color-danger); }
+
+/* File chip (right panel — full file materials, not snippets) */
+.file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  font-size: var(--font-size-xs);
+  padding: 3px 8px;
+  border-radius: 14px;
+  white-space: nowrap;
+  cursor: default;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all var(--transition-fast);
+}
+.file-chip:hover {
+  border-color: #22c55e;
+  background: #dcfce7;
+}
+.file-chip .chip-icon { font-size: 12px; flex-shrink: 0; }
+.file-chip .chip-remove {
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+.file-chip .chip-remove:hover { color: var(--color-danger); }
+
+/* Segment number label in trace / expand view */
+.segment-label {
+  display: inline-block;
+  background: #059669;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-right: 2px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* Keep old styles for backward compatibility */
 .material-chip {
   display: inline-flex;
   align-items: center;
@@ -1058,7 +1265,24 @@ select { cursor: pointer; }
 .material-chip .chip-remove { cursor: pointer; font-weight: bold; color: var(--color-text-secondary); }
 .material-chip .chip-remove:hover { color: var(--color-danger); }
 
-/* Material snippet (text preview in right panel) */
+.full-file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  font-size: var(--font-size-sm);
+  padding: 4px 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+  margin-bottom: 6px;
+}
+.full-file-chip .chip-icon { font-size: 14px; }
+.full-file-chip .chip-remove { cursor: pointer; font-weight: bold; color: #92400e; margin-left: 2px; }
+.full-file-chip .chip-remove:hover { color: var(--color-danger); }
+
+/* Material snippet (text preview in right panel) — kept for compatibility */
 .material-snippet {
   position: relative;
   background: var(--color-bg-surface);
@@ -1165,6 +1389,12 @@ select { cursor: pointer; }
 .btn-send:hover { background: #1e4fbf; }
 .btn-send:disabled { background: #93a3cf; cursor: not-allowed; }
 .btn-send:disabled:active { transform: none; }
+
+.prompt-bar.disabled {
+  opacity: 0.45;
+  pointer-events: none;
+  user-select: none;
+}
 
 .prompt-actions-row {
   display: flex;
@@ -1599,6 +1829,72 @@ select { cursor: pointer; }
 .tooltip-quote { font-size: var(--font-size-sm); color: var(--color-text-secondary); line-height: 1.5; font-style: italic; }
 
 /* ============================================================
+   Reference Source Modal
+   ============================================================ */
+.ref-source-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+}
+.ref-source-overlay.hidden { display: none; }
+.ref-source-dialog {
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 680px; max-width: 90vw; max-height: 80vh;
+  display: flex; flex-direction: column;
+  animation: fadeInUp 0.2s ease;
+}
+.ref-source-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+.ref-source-header h3 {
+  font-size: var(--font-size-md); font-weight: 600;
+  color: var(--color-text-primary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  flex: 1; margin-right: var(--space-md);
+}
+.ref-source-header .btn-close {
+  background: none; border: none; font-size: 18px; cursor: pointer;
+  color: var(--color-text-secondary); padding: 4px;
+  border-radius: var(--radius-sm); flex-shrink: 0;
+}
+.ref-source-header .btn-close:hover { color: var(--color-text-primary); background: var(--color-bg-secondary); }
+.ref-source-body {
+  flex: 1; overflow-y: auto;
+  padding: var(--space-lg);
+  font-size: var(--font-size-sm);
+  line-height: 1.8;
+  color: var(--color-text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.ref-source-body mark.ref-highlight {
+  background: #fff3c4;
+  outline: 2px solid #d97706;
+  outline-offset: 1px;
+  border-radius: 2px;
+  padding: 2px 0;
+  display: inline;
+  box-decoration-break: clone;
+}
+.ref-source-footer {
+  display: flex; align-items: center; justify-content: flex-end;
+  padding: var(--space-sm) var(--space-lg);
+  border-top: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
    Page 4: Template Management
    ============================================================ */
 #page-template-mgmt { background: var(--color-bg-primary); }
@@ -1926,12 +2222,19 @@ select { cursor: pointer; }
       <button class="btn-back" data-navigate="scene-select">← 场景选择</button>
       <div class="scene-selector">
         <select id="workspaceSceneSelect">
+          <option value="blank">自由创作</option>
           <option value="bidding">标书撰写</option>
           <option value="marketing">营销话术</option>
           <option value="h5">H5营销文案</option>
         </select>
       </div>
-      <span style="color:var(--color-text-secondary);font-size:var(--font-size-sm);" id="workspaceTemplateLabel">标书-标准版 [V3]</span>
+      <div class="workspace-template-switcher" id="workspaceTemplateSwitcher">
+        <button class="btn-template-switch" id="btnTemplateSwitch" title="切换模板">
+          <span id="workspaceTemplateLabel">标书-标准版 [V3]</span>
+          <span class="switch-arrow">▾</span>
+        </button>
+        <div class="template-switch-menu hidden" id="templateSwitchMenu"></div>
+      </div>
     </div>
     <div class="toolbar-right">
       <button class="btn-secondary btn-sm" id="btn-save-template">保存模板</button>
@@ -2027,6 +2330,7 @@ select { cursor: pointer; }
           <div class="trace-top-bar">
             <button class="btn-back btn-text" id="btnBackTrace">← 返回素材列表</button>
             <button class="btn-primary btn-sm" id="btnConfirmHighlights">确认选中，加入创作</button>
+            <button class="btn-load-full" id="btnLoadFullTrace" style="margin-left:auto;">📥 加载全文到编辑器</button>
           </div>
           <div class="trace-file-title" id="traceFileTitle"></div>
           <div class="trace-file-content" id="traceFileContent"></div>
@@ -2236,6 +2540,22 @@ select { cursor: pointer; }
 <div id="tooltip-reference" class="reference-tooltip hidden">
   <div class="tooltip-source"></div>
   <div class="tooltip-quote"></div>
+</div>
+
+<!-- ============================================================
+     Modal: Reference Source Viewer
+     ============================================================ -->
+<div id="modal-ref-source" class="ref-source-overlay hidden">
+  <div class="ref-source-dialog">
+    <div class="ref-source-header">
+      <h3 id="refSourceTitle"></h3>
+      <button class="btn-close" id="btnCloseRefSource">✕</button>
+    </div>
+    <div class="ref-source-body" id="refSourceBody"></div>
+    <div class="ref-source-footer">
+      <button class="btn-primary btn-sm" id="btnCloseRefSource2">关闭</button>
+    </div>
+  </div>
 </div>
 
 <!-- ============================================================
@@ -2479,9 +2799,9 @@ const MOCK = {
     { id: 'file-3', name: '全球宏观周报_20260607.pdf', type: 'PDF', date: '2026-06-07', relevance: 99,
       content: '全球宏观周报 20260607\n\n市场回顾：\n降息叙事反转与加息重定价（"好消息即坏消息"）：5月非农新增就业炸裂式超预期，前值大幅上修，叠加4月JOLTS职位空缺数超预期飙升，共同验证了劳动力市场的极强韧性。年内降息预期消失，逐步定价年内加息25个基点的可能性，推动美债利率平行上移，长久期成长股估值系统性承压。\n\nAI基础设施板块叙事由狂热走向"踩踏式去杠杆"：周初英伟达黄仁勋公开背书Marvell，称其有望成为"下一个万亿美元公司"，引发半导体板块极速冲高。然而，周中博通公布财报虽beat但未能上调全年AI芯片收入指引；周五Anthropic等初创公司呼吁暂停AI发展的舆论共振，半导体板块（SOX）在周五创下近年纪录级的-10.26%单日暴跌，MRVL等前期暴涨标的彻底回吐周内全部涨幅。\n\n中东局势反复，大宗商品陷入"供给冲击"与"衰退恐慌"的定价反复：美伊地缘摩擦进一步升级。尽管美国推动以黎停火，但真主党拒绝遵守停火协议；伊朗向霍尔木兹海峡发射无人机攻击油轮，直接威胁全球原油咽喉。异常的是，跨资产并未以"供应中断→油价上涨"定价地缘，而是以"地缘恶化→经济下行/高通胀滞胀→需求萎缩"定价。\n\n避险情绪升温，资金向价值/低Beta防御板块轮动：非农数据与地缘危机双重打击下，恐慌指数VIX突破20关口，市场呈现极端的"risk-off"特征。资金无差别撤出高beta、高拥挤的AI硬件链及加密货币，疯狂涌入医疗、高股息公用事业、必需消费及金融板块，大盘价值因子系统性跑赢成长。\n\n核心观点：\n宏观流动性风险冲击是近期大类资产的主要驱动因素，不建议左侧抄底风险资产，等待美联储货币政策明朗的右侧信号。\n\n资产观点：\nA股（海外流动性风险的脉冲式影响预计将加大，建议维持中性仓位，出现右侧信号后再加仓，行业与风格均维持均衡）：本周A股波动继续加大，成交量继续收缩，市场情绪偏冷；科技主线出现高位分歧，国产链回调幅度相对更大，煤炭等防御板块上涨；风格上，价值好于成长、小盘好于大盘。海外流动性环境收紧将对A股产生溢出冲击，其中科技板块的调整的时间和幅度可能还将加大，市场整体风险偏好预计尚无法明显修复。建议维持中性仓位，待流动性环境出现右侧信号后再加仓；风格上，建议从此前的规避小盘转向大小盘均衡。\n\n中债（利率下行逻辑未变，接近关键点位波动加大，建议维持中性偏高久期，适当参与超长债波段交易）：本周国债利率走出V形走势，央行国债买卖小幅扩量但买断式逆回购延续缩量。基本面尚不支持利率企稳回升，利率下行的逻辑（基本面走弱+机构欠配）尚未变化，止盈信号尚未触发，但当前利率在关键点位附近震荡，建议中性偏高久期持有为主。\n\n美股（分子与分母赛跑，分母逆风导致流动性危机，左侧抄底可能承受回撤，建议待宏观风险充分释放后再加仓）：本周美股结束了强劲的上涨动量，周五的非农超预期引发了流动性踩踏，前期上涨极致、交易结构集中的背景下，分母逻辑成为主导美股短期波动的主要因素。短期来看，分母的逆风催化较多（就业、通胀、货币政策），而分子端的催化在前两个月已经密集释放，因此市场难免出现流动性危机式回调。流动性危机下，左侧加仓可能承受大幅回撤，因此建议待宏观风险充分释放后再加仓。\n\n美债（通胀与货币政策的不确定性持续推升美债利率的上行风险，不建议加仓）：本周美债利率上行，主要受到PMI、非农等经济数据超预期的带动，实际利率上升而通胀预期边际回落，曲线呈现熊平状态。当前市场对于未来一年美联储的加息幅度预期充分，通胀和货币政策的不确定性均可能进一步强化市场的加息预期。综合来看，当前美债利率的上行风险仍然较高，下行赔率尚不充分，不建议加仓美债。\n\n黄金（美联储货币政策不确定性仍偏高，6月FOMC会议前不建议加仓黄金）：本周黄金大幅下跌，核心驱动因素也是周五的非农超预期引发实际利率上升，贵金属整体下跌。此前曾提到，驱动黄金上涨的叙事逻辑近期有所松动，而实际利率上行风险短期内尚未看到反转迹象。考虑到沃什的货币政策基调尚不明确，6月FOMC会议是重要观察窗口，在此之前尚不建议加仓黄金。\n\n全球宏观周报 20260531\n\n市场回顾：\n美伊地缘局势缓和与停火协议预期升温：本周最核心的宏观定价主线是美伊地缘冲突的降温。市场对双方达成"延长停火60天、重开霍尔木兹海峡、允许伊朗出售石油并重启核谈判"的谅解备忘录预期显著升温。该预期已推动原油价格大幅回落，避险溢价压缩，美债收益率整体下行，美股风险偏好得到强力支撑。\n\nAI资本开支热潮与科技股"惊人的盈利动能（FEMO）"：以戴尔（因AI服务器展望强劲单日暴涨33%）和美光科技为代表的科技巨头业绩与前景强劲。五大云计算厂商2026年资本开支预计达7350亿美元，占美国GDP的2.5%。这种由企业部门主导的"准财政刺激"持续对冲消费放缓担忧。\n\n通胀压力高企与主要央行鹰派立场共振：美国4月PCE同比升至3.8%，核心PCE同比升至3.3%，创2023年以来新高。Waller、Cook等美联储官员释放鹰派信号，甚至不排除未来加息的可能。美债收益率在通胀担忧下维持在"更长时间高位（Higher for longer）"的格局。\n\n资产观点：\nA股（顺周期板块的反弹可能不具持续性，建议维持中性仓位，规避小盘，行业适当均衡）：本周A股波动显著加大，周五科技板块出现明显回调，底部顺周期板块反弹，目前判断这是在海外流动性环境边际收紧下，市场交易集中度过高导致的调整，而非基本面出现实质性变化。考虑到流动性环境仍偏紧，未来几周不排除市场继续面临一定回撤，建议维持中性仓位，规避小盘风格，行业适当均衡配置。\n\n中债（利率下行逻辑未变，接近关键点位波动加大，建议维持中性偏高久期）：本周国债利率下行，央行宣布扩量续作MLF，随后市场传言MLF利率降至1.45%，缓解了投资者对央行收紧流动性的担忧。利率下行的逻辑（基本面走弱+机构欠配）尚未变化，止盈信号尚未触发。\n\n美股（AI主线有从硬件向外扩散的迹象，但并非风格切换，持仓仍聚焦AI产业趋势、规避流动性高度相关的小盘）：本周美股延续上涨，但结构出现新特点，除了AI硬件相关的半导体板块外，软件、汽车和零部件、耐用消费品等板块也大幅上涨。美股当前仍然是AI产业趋势作为主导，产业维度尚未见到明显的利空。\n\n美债（市场对霍尔木兹海峡计入了一定的乐观预期，美债利率上行风险仍未消除，不建议加仓）：本周美债利率因美伊达成协议的预期升温而回落。但海峡是否开放仍存在变数，若海峡在6月仍无法恢复通行，油价可能重回上行趋势，这将导致通胀预期再度升温。\n\n黄金（美联储货币政策不确定性仍偏高，6月FOMC会议前不建议加仓黄金）：本周黄金走出V型走势，但金价与原油的负相关性有所减弱。驱动黄金上涨的叙事逻辑近期有所松动是导致金价疲弱的原因。\n\n全球宏观周报 20260524\n\n市场回顾：\n美联储鹰派声浪高涨，加息预期显著升温：4月FOMC会议纪要显示"多数"官员认为若通胀持续需考虑重新加息，"许多"官员主张放弃宽松倾向。美联储理事沃勒发表偏鹰派讲话，称下一步加息与降息概率相当，推动2年期美债收益率升至2025年2月以来最高水平（4.12%），市场开始定价年内加息风险。\n\nK形分化下重磅财报"冰火两重天"：芯片巨头英伟达公布强劲财报并大幅上调股息，但由于市场预期已极度高企，股价高位震荡，未能提供额外上行动能。相反，零售巨头沃尔玛因燃料成本上涨压缩利润给出悲观指引，股价暴跌超7%，引发市场对高通胀侵蚀消费者购买力的深切担忧。\n\n通胀预期恶化与消费者信心探底：美国5月密歇根大学消费者信心指数降至44.8的历史新低，同时1年期通胀预期升至4.8%，5至10年期通胀预期升至3.9%，长期通胀预期显著恶化。\n\n全球宏观周报 20260419\n\n市场回顾：\n地缘局势峰回路转，油价回落驱动风险偏好回升：本周中东局势戏剧性演变，从周初美国对伊朗海岸线实施封锁，到周五伊朗宣布霍尔木兹海峡对商业航运"完全开放"，美伊恢复和谈预期大幅升温。布伦特原油从近100美元高位大幅回落至90美元下方，直接解除了市场对"滞胀"的极度担忧，推动美股暴力反弹。\n\n美股盈利预期上修，但上涨结构极致狭窄：标普500指数本周历史性突破7000点，纳指100创下13连涨纪录。但高盛指出，本轮上涨的微观基础极度狭窄，2026年EPS预期的上修几乎完全由科技（AI算力需求）和能源（油价上涨）两个板块驱动，市场广度降至2023年中以来的最低水平。',
       usedSegments: [
-        { ref: '1', text: '本周A股波动继续加大，成交量继续收缩，市场情绪偏冷；科技主线出现高位分歧，国产链回调幅度相对更大，煤炭等防御板块上涨；风格上，价值好于成长、小盘好于大盘。海外流动性环境收紧将对A股产生溢出冲击，其中科技板块的调整的时间和幅度可能还将加大，市场整体风险偏好预计尚无法明显修复。建议维持中性仓位，待流动性环境出现右侧信号后再加仓。' },
+        { ref: '1', text: '本周A股波动继续加大，成交量继续收缩，市场情绪偏冷；科技主线出现高位分歧，国产链回调幅度相对更大，煤炭等防御板块上涨；风格上，价值好于成长、小盘好于大盘。海外流动性环境收紧将对A股产生溢出冲击，其中科技板块的调整的时间和幅度可能还将加大，市场整体风险偏好预计尚无法明显修复。建议维持中性仓位，待流动性环境出现右侧信号后再加仓' },
         { ref: '2', text: '本周美股结束了强劲的上涨动量，周五的非农超预期引发了流动性踩踏，前期上涨极致、交易结构集中的背景下，分母逻辑成为主导美股短期波动的主要因素。短期来看，分母的逆风催化较多（就业、通胀、货币政策），而分子端的催化在前两个月已经密集释放，因此市场难免出现流动性危机式回调。' },
-        { ref: '3', text: '国内债市利率下行趋势未改，建议维持中性偏高久期。利率下行的逻辑（基本面走弱+机构欠配）尚未变化，止盈信号（资金利率上升、央行降息落地、政治局会议推出增量刺激政策）尚未触发。' }
+        { ref: '3', text: '基本面尚不支持利率企稳回升，利率下行的逻辑（基本面走弱+机构欠配）尚未变化，止盈信号尚未触发，但当前利率在关键点位附近震荡，建议中性偏高久期持有为主。' }
       ] },
     { id: 'file-4', name: 'A股策略周报_20260607.pdf', type: 'PDF', date: '2026-06-07', relevance: 97,
       content: 'A股策略周报 20260607\n\n全A：【成长风格尤其电子出现右侧减仓信号，但核心定价逻辑未变】\nK型分化延续，产业逻辑呈现"AI强、宏观弱"的特征。鉴于地产、消费及固投承压，市场缺乏经济共振式复苏的叙事基础，行情仅能依靠科技产业支撑，导致共识性交易趋于拥挤。类比2021年，当前市场整体估值处于高位，叠加明确的产业趋势与机构抱团特征，意味着市场难以全面上涨，后续大概率延续"AI领涨，否则市场调整"的格局。\n\n结构：【绝对收益可逢高减仓，相对收益至少维持对AI的平配，可增加红利低波作为对冲配置】\n对于AI板块，核心在于分子端基本面的上修斜率能否持续高于分母端流动性收紧的压制。当前AI算力产业链仍是全市场核心主线，正围绕芯片、光模块、PCB、液冷、电力、算力租赁及半导体设备等细分方向轮动上涨。一方面是分子端景气度的不断验证；另一方面则是市场对分母端流动性边际收窄的担忧。\n\n在赔率方面，当前AI板块处于流动性边际收紧与产业低赔率的阶段，交易维度出现减仓信号，尤其电子弱于通信。展望后市，风险偏好将面临多重考验：除SpaceX与长鑫存储IPO带来的流动性虹吸预期外，6月中旬美联储官员沃什的政策定调是关键变量。综合来看，考虑到当前赔率不高，且存在对分母端流动性压制的担忧，绝对收益可逢高减仓；但相对收益仍建议继续持有AI，至少维持平配，并可增加红利低波资产作为对冲配置。\n\nA股策略周报 20260531\n\n全A：【市场出现调整，但核心定价逻辑未变】\n当前交易核心继续围绕AI产业趋势展开，但短期波动风险有所上升。类比2021年，当前市场整体估值处于高位，叠加明确的产业趋势与机构抱团特征，意味着市场难以全面上涨，后续大概率延续"AI领涨，否则市场调整"的格局。\n\n结构：【绝对收益可逢高减仓，相对收益至少维持对AI的平配，可增加红利低波作为对冲配置】\n对于AI板块，核心在于分子端基本面的上修斜率能否持续高于分母端流动性收紧的压制。当前AI算力产业链仍是全市场核心主线。在赔率方面，当前AI板块赔率不高，4月下旬至今，AI产业趋势在持续催化下已成为市场共识主线，交易一致性显著提升。但综合各项情绪与资金指标（TMT成交额占比、成交额前5%个股集中度、成长相对价值超额收益、两融净流入）来看，目前均未出现明确向下拐点，建议等待右侧信号确认后再行减仓。除AI外，电力板块本周异动，关注厄尔尼诺叙事能否持续强化。\n\n综合来看，考虑到当前赔率不高，且存在对分母端流动性压制的担忧，绝对收益可逢高减仓；但相对收益仍建议继续持有AI，至少维持平配，并可增加红利低波资产作为对冲配置。\n\nA股策略周报 20260524\n\n全A：【市场出现调整，但核心定价逻辑未变】\n当前交易核心继续围绕AI产业趋势展开，但短期波动风险有所上升。\n\n结构：【绝对收益可逢高减仓，相对收益至少维持对AI的平配，可增加红利低波作为对冲配置】\n对于AI板块，核心在于分子端基本面的上修斜率能否持续高于分母端流动性收紧的压制。当前AI赔率不高，但尚未出现明确的右侧减仓信号。从成交额占比来看，TMT整体已接近"3年均值+2倍标准差"的过热区间，其中电子、通信交易较为拥挤。从资金角度观察，两融净买入仍没有出现向下拐点。综合来看，考虑到当前赔率不高，且存在对分母端流动性压制的担忧，绝对收益可逢高减仓；但相对收益仍建议继续持有AI，至少维持平配，并可增加红利低波资产作为对冲配置。\n\nA股策略周报 20260419\n\n全A：【关键信号确认，把握回调窗口】\n市场风险偏好已现回暖，我们此前提示关注的两大关键抄底信号（A股出现放量阳线、原油及标普500波动率VIX见顶回落）已于4月8日前后相继确认。尽管后续地缘局势反复与技术性回调可能仍会出现，但在市场情绪已处低位、且短期最大冲击已被定价的背景下，趋势反转态势已基本确立。因此，后续若市场出现下跌，应视为积极的布局机会。\n\n结构：【关注产业趋势带动的AI上游、锂矿及化工】\n持续看好的方向仍是AI上游、锂矿及化工。在上周通信板块进入成交额占比的拥挤区间后，本周电子板块也步入交易拥挤区间，其中PCB是当前主要的拥挤细分方向。考虑到成交额占比尚未出现回落迹象，在该阶段建议谨慎追高，以持有为主。',
@@ -2549,6 +2869,7 @@ const App = {
       recallBatches: [],
       selectedFileIds: new Set(),
       isTraceMode: false,
+      fullFileLoaded: null,
       traceFileId: null,
       selectedMaterials: [],
       isGenerating: false,
@@ -2658,19 +2979,44 @@ const App = {
 
     // Lifecycle: Workspace
     _enter_workspace(params) {
-      const tplId = params.templateId || App.State.get('currentTemplateId');
+      const isBlank = params.blank;
+      const tplId = isBlank ? null : (params.templateId || App.State.get('currentTemplateId'));
       App.State.set('currentTemplateId', tplId);
-      const tpl = MOCK.templates.find(t => t.id === tplId);
+      const tpl = tplId ? MOCK.templates.find(t => t.id === tplId) : null;
       App.State.set('currentTemplate', tpl);
 
       if (tpl) {
         App.State.set('currentSceneId', tpl.sceneId);
         document.getElementById('workspaceSceneSelect').value = tpl.sceneId;
-        document.getElementById('workspaceTemplateLabel').textContent = `${tpl.name} [V${tpl.version}]`;
+        document.getElementById('btnTemplateSwitch').style.display = '';
+        document.getElementById('generationPrompt').placeholder = '输入指令，按 Enter 发送';
+        App.TemplateSwitcher.updateLabel(tpl);
         // Load first block
         const blocks = tpl.blocks || [];
         App.State.set('activeBlockIndex', 0);
         this._applyBlockToWorkspace(tpl, 0);
+      } else {
+        // Blank creation mode
+        App.State.set('currentSceneId', 'blank');
+        document.getElementById('workspaceSceneSelect').value = 'blank';
+        document.getElementById('workspaceTemplateLabel').textContent = '自由创作';
+        document.getElementById('btnTemplateSwitch').style.display = 'none';
+        // Clear all pre-filled inputs
+        document.getElementById('searchInput').value = '';
+        document.getElementById('generationPrompt').value = '';
+        document.getElementById('generationPrompt').placeholder = '输入你想生成的内容描述...';
+        // Reset knowledge base and file selectors
+        document.getElementById('kbSelectSimple').value = '';
+        document.getElementById('cascadeDisplay').textContent = '选择文件...';
+        App.Materials._cascadeFile = null;
+        const ft = document.getElementById('filterType');
+        if (ft) ft.value = '文件类型';
+        const filterTag = document.getElementById('filterTag');
+        if (filterTag) filterTag.value = '标签';
+        // Set search tab to file mode
+        App.Materials._activeTab = 'file';
+        document.querySelectorAll('.search-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'file'));
+        App.Materials._updateOptionGroups();
       }
 
       // Reset panel sizes to defaults
@@ -2691,6 +3037,13 @@ const App = {
       document.getElementById('toggleDeepThink').querySelector('input').checked = false;
       App.Editor._deepThink = false;
       App.Editor._renderTemplateMenu();
+      // Reset full file loaded state
+      if (App.State.get('fullFileLoaded')) {
+        App.State.set('fullFileLoaded', null);
+        document.getElementById('generationPrompt').disabled = false;
+        document.getElementById('btnGenerate').disabled = false;
+        document.querySelector('.prompt-bar').classList.remove('disabled');
+      }
       // Reset selected materials
       App.State.set('selectedMaterials', []);
       App.State.set('selectedFileIds', new Set());
@@ -3254,7 +3607,7 @@ App.Materials = {
     const batches = App.State.get('recallBatches');
     const selIds = App.State.get('selectedFileIds');
 
-    container.innerHTML = batches.map(b => `
+    let html = batches.map(b => `
       <div class="batch-group${b.expanded ? '' : ' collapsed'}" data-batch-id="${b.id}">
         <div class="batch-header" data-action="toggle-batch">
           <span>${b.isFileMode ? `📄 ${b.sourceFileName}` : b.isWebMode ? `🌐 联网搜索（${b.files.length}条结果）` : `召回批次 #${b.id.split('-')[1]}（${b.files.length}个文件）`}</span>
@@ -3276,6 +3629,7 @@ App.Materials = {
               </div>
               <span class="file-relevance ${relClass}">相关度 ${f.relevance}%</span>
               <button class="file-expand btn-text btn-xs" data-action="expand-file" data-file-id="${f.id}">展开 ▼</button>
+              <button class="btn-load-full" data-action="load-full" data-file-id="${f.id}">📥 加载全文</button>
             </div>
             <div class="file-content-expand hidden" data-expand-content="${f.id}"></div>
           `}).join('')}
@@ -3285,12 +3639,13 @@ App.Materials = {
     // Add global confirm bar if there are batches
     const selCount = App.State.get('selectedFileIds').size;
     if (batches.length > 0) {
-      container.innerHTML += `
+      html += `
         <div class="global-confirm-bar">
           <span>已勾选 <strong id="globalSelCount">${selCount}</strong> 个素材</span>
           <button class="btn-primary" id="btnConfirmAll" ${selCount === 0 ? 'disabled' : ''}>确认选中，加入创作</button>
         </div>`;
     }
+    container.innerHTML = html;
 
     this._bindBatchEvents();
     App.Editor._bindRefMarks();
@@ -3327,16 +3682,37 @@ App.Materials = {
         return;
       }
 
+      // Load full file into editor
+      const loadFullBtn = e.target.closest('[data-action="load-full"]');
+      if (loadFullBtn) {
+        e.stopPropagation();
+        const fid = loadFullBtn.dataset.fileId;
+        const batches = App.State.get('recallBatches');
+        let fileObj = null;
+        for (const b of batches) {
+          fileObj = b.files.find(f => f.id === fid);
+          if (fileObj) break;
+        }
+        if (fileObj) {
+          App.Materials.loadFullFile(fileObj);
+        }
+        return;
+      }
+
       // Global confirm button
       if (e.target.id === 'btnConfirmAll' || e.target.closest('#btnConfirmAll')) {
         const selIds = App.State.get('selectedFileIds');
         if (selIds.size === 0) return;
         const batches = App.State.get('recallBatches');
         const newMaterials = [];
-        batches.forEach(b => {
+        const seenFileIds = new Set();
+        // Iterate in reverse so files get the most recent batch's ID
+        for (let i = batches.length - 1; i >= 0; i--) {
+          const b = batches[i];
           b.files.forEach(f => {
-            if (selIds.has(f.id)) {
-              const mat = { ...f };
+            if (selIds.has(f.id) && !seenFileIds.has(f.id)) {
+              seenFileIds.add(f.id);
+              const mat = { ...f, batchId: b.id };
               // If file has highlights, only send highlighted text
               if (f.highlights && f.highlights.length > 0) {
                 mat.content = f.highlights.map(h => h.text).join('\n\n');
@@ -3345,11 +3721,11 @@ App.Materials = {
               newMaterials.push(mat);
             }
           });
-        });
+        }
         const existing = App.State.get('selectedMaterials');
         const merged = [...existing];
         newMaterials.forEach(f => {
-          if (!merged.find(m => m.id === f.id)) merged.push(f);
+          if (!merged.find(m => m.id === f.id && m.batchId === f.batchId)) merged.push(f);
         });
         App.State.set('selectedMaterials', merged);
         App.State.set('selectedFileIds', new Set());
@@ -3686,29 +4062,98 @@ App.Materials = {
     const list = document.getElementById('selectedList');
     const sm = document.getElementById('selectedMaterials');
 
-    if (materials.length > 3) sm.classList.add('collapsed');
+    // Group materials by batchId
+    const batchGroups = new Map();
+    materials.forEach(m => {
+      const bid = m.batchId || 'batch-unknown';
+      if (!batchGroups.has(bid)) batchGroups.set(bid, []);
+      batchGroups.get(bid).push(m);
+    });
 
-    list.innerHTML = materials.map(m => {
-      if (m.isSnippet) {
-        const preview = m.content.length > 60 ? m.content.substring(0, 60) + '...' : m.content;
-        return `
-        <div class="material-snippet">
-          <div class="snippet-preview">${preview}</div>
-          <div class="snippet-source">📄 ${m.sourceFileName || m.name}</div>
-          <span class="chip-remove" data-remove-material="${m.id}">✕</span>
+    // Sort batch groups by batch number descending (latest first)
+    const sortedBatches = [...batchGroups.entries()].sort((a, b) => {
+      const numA = parseInt(a[0].split('-')[1]) || 0;
+      const numB = parseInt(b[0].split('-')[1]) || 0;
+      return numB - numA;
+    });
+    const latestBatchId = sortedBatches.length > 0 ? sortedBatches[0][0] : null;
+    const hasMultipleBatches = sortedBatches.length > 1;
+    const isExpanded = !sm.classList.contains('collapsed');
+
+    // Update collapse button text
+    let collapseBtn = document.getElementById('btnCollapseSel');
+    if (hasMultipleBatches) {
+      collapseBtn.style.display = '';
+      collapseBtn.textContent = isExpanded ? '收起 ▲' : '展开全部 ▼';
+    } else {
+      collapseBtn.style.display = 'none';
+    }
+
+    // Build HTML
+    let html = '';
+
+    // Full file chip (always on top if present)
+    const ff = App.State.get('fullFileLoaded');
+    if (ff) {
+      html += `
+        <div class="full-file-chip">
+          <span class="chip-icon">📄</span>
+          <span>全文加载：${ff.fileName}</span>
+          <span class="chip-remove" data-action="clear-full-file">✕</span>
         </div>`;
-      }
-      return `
-      <span class="material-chip">
-        ${m.name}
-        <span class="chip-remove" data-remove-material="${m.id}">✕</span>
-      </span>`;
-    }).join('');
+    }
+
+    // Render batch groups
+    sortedBatches.forEach(([batchId, batchMats]) => {
+      const batchNum = batchId.split('-')[1] || '?';
+      const isLatest = batchId === latestBatchId;
+      const batchHidden = !isExpanded && hasMultipleBatches && !isLatest;
+
+      const isSnippetBatch = batchMats.length > 0 && batchMats[0].isSnippet;
+      const batchLabel = isSnippetBatch ? `${batchMats.length}个片段` : `${batchMats.length}个文件`;
+
+      html += `<div class="batch-mat-group${batchHidden ? ' hidden' : ''}" data-batch-id="${batchId}">`;
+      html += `<div class="batch-mat-label">📦 第${batchNum}批素材（${batchLabel}）</div>`;
+      html += `<div class="batch-snippet-row">`;
+
+      batchMats.forEach((m, i) => {
+        if (m.isSnippet) {
+          const snippetNum = i + 1;
+          const sourceName = m.sourceFileName || m.name || '';
+          html += `
+            <span class="snippet-chip" title="来源：${sourceName}">
+              <span class="snippet-num">片段 ${snippetNum}</span>
+              <span class="snippet-file">${sourceName}</span>
+              <span class="chip-remove" data-remove-material="${m.id}">✕</span>
+            </span>`;
+        } else {
+          html += `
+            <span class="file-chip" title="${m.name}">
+              <span class="chip-icon">📄</span>
+              <span>${m.name}</span>
+              <span class="chip-remove" data-remove-material="${m.id}">✕</span>
+            </span>`;
+        }
+      });
+
+      html += `</div></div>`;
+    });
+
+    if (materials.length === 0) {
+      html += '<div style="color:var(--color-text-disabled);font-size:var(--font-size-xs);padding:var(--space-xs) 0;">尚未选择素材，请先在左栏召回并确认素材</div>';
+    }
+
+    list.innerHTML = html;
 
     // Bind remove
     list.querySelectorAll('.chip-remove').forEach(btn => {
       btn.addEventListener('click', () => {
+        if (btn.dataset.action === 'clear-full-file') {
+          App.Materials.clearFullFile();
+          return;
+        }
         const id = btn.dataset.removeMaterial;
+        if (!id) return;
         const mats = App.State.get('selectedMaterials').filter(m => m.id !== id);
         App.State.set('selectedMaterials', mats);
         const selIds = App.State.get('selectedFileIds');
@@ -3719,20 +4164,73 @@ App.Materials = {
       });
     });
 
-    // Bind collapse
-    document.getElementById('btnCollapseSel').addEventListener('click', () => {
-      sm.classList.toggle('collapsed');
-      document.getElementById('btnCollapseSel').textContent = sm.classList.contains('collapsed') ? '展开 ▼' : '收起 ▲';
-    });
+    // Bind collapse (once) — toggles between showing 1 batch vs all
+    collapseBtn = document.getElementById('btnCollapseSel');
+    if (!collapseBtn._bound) {
+      collapseBtn._bound = true;
+      collapseBtn.addEventListener('click', () => {
+        sm.classList.toggle('collapsed');
+        this._renderSelectedMaterials();
+      });
+    }
 
-    // Bind clear
-    document.getElementById('btnClearSel').addEventListener('click', () => {
-      App.State.set('selectedMaterials', []);
-      App.State.set('selectedFileIds', new Set());
-      this._renderSelectedMaterials();
-      this._renderBatches();
-      App.Utils.toast('已清空所有素材');
-    });
+    // Bind clear (once)
+    const clearBtn = document.getElementById('btnClearSel');
+    if (!clearBtn._bound) {
+      clearBtn._bound = true;
+      clearBtn.addEventListener('click', () => {
+        App.State.set('selectedMaterials', []);
+        App.State.set('selectedFileIds', new Set());
+        this._renderSelectedMaterials();
+        this._renderBatches();
+        App.Utils.toast('已清空所有素材');
+      });
+    }
+  },
+
+  // --- Load Full File ---
+
+  loadFullFile(fileObj) {
+    const editor = document.getElementById('editor-area');
+    const raw = fileObj.content || '';
+    if (!raw) {
+      App.Utils.toast('文件内容为空，无法加载');
+      return;
+    }
+    // 用 innerHTML + <br> 最直接的方式
+    editor.innerHTML = raw.replace(/\n/g, '<br>');
+    editor.focus();
+
+    // Set state
+    App.State.set('fullFileLoaded', { fileId: fileObj.id, fileName: fileObj.name });
+
+    // Disable prompt bar
+    document.getElementById('generationPrompt').disabled = true;
+    document.getElementById('btnGenerate').disabled = true;
+    document.querySelector('.prompt-bar').classList.add('disabled');
+
+    // Re-render selected materials to show the full-file chip
+    this._renderSelectedMaterials();
+
+    App.Utils.toast(`已加载「${fileObj.name}」全文到编辑器`);
+  },
+
+  clearFullFile() {
+    // Clear editor
+    document.getElementById('editor-area').innerHTML = '';
+
+    // Clear state
+    App.State.set('fullFileLoaded', null);
+
+    // Restore prompt bar
+    document.getElementById('generationPrompt').disabled = false;
+    document.getElementById('btnGenerate').disabled = false;
+    document.querySelector('.prompt-bar').classList.remove('disabled');
+
+    // Re-render selected materials
+    this._renderSelectedMaterials();
+
+    App.Utils.toast('已退出全文加载模式');
   },
 
   // Trace mode — enhanced with highlight editing
@@ -3760,6 +4258,12 @@ App.Materials = {
         App.Utils.toast('请至少保留一个选中片段');
         return;
       }
+      // Find which batch this file belongs to
+      const batches = App.State.get('recallBatches');
+      let batchId = 'batch-0';
+      for (const b of batches) {
+        if (b.files.some(f => f.id === file.id)) { batchId = b.id; break; }
+      }
       const existing = App.State.get('selectedMaterials');
       // Remove previous materials from this file
       const filtered = existing.filter(m => m.sourceFileId !== file.id);
@@ -3771,13 +4275,29 @@ App.Materials = {
           content: h.text,
           isSnippet: true,
           sourceFileName: file.name,
-          sourceFileId: file.id
+          sourceFileId: file.id,
+          batchId: batchId
         });
       });
       App.State.set('selectedMaterials', filtered);
       this._syncTraceHighlightsToBatch();
       this._renderSelectedMaterials();
       App.Utils.toast(`已将 ${highlights.length} 个选中片段加入创作`);
+    };
+
+    document.getElementById('btnLoadFullTrace').onclick = () => {
+      const file = this._traceCurrentFile;
+      const editor = document.getElementById('editor-area');
+      // 最直接的方式验证
+      editor.textContent = file ? file.content : 'BUG: file is null';
+      editor.focus();
+      // Set state & disable prompt bar
+      App.State.set('fullFileLoaded', { fileId: file.id, fileName: file.name });
+      document.getElementById('generationPrompt').disabled = true;
+      document.getElementById('btnGenerate').disabled = true;
+      document.querySelector('.prompt-bar').classList.add('disabled');
+      this._renderSelectedMaterials();
+      App.Utils.toast('已加载全文到编辑器');
     };
   },
 
@@ -3811,6 +4331,7 @@ App.Materials = {
     let lastEnd = 0;
     const used = new Set();
 
+    let segNum = 0;
     sorted.forEach((h) => {
       // Find highlight text in content — try exact match first, then from beginning
       let idx = content.indexOf(h.text, lastEnd);
@@ -3818,10 +4339,12 @@ App.Materials = {
       if (idx === -1) return;
       if (used.has(h._idx)) return;
       used.add(h._idx);
+      segNum++;
 
       if (idx > lastEnd) {
         result += this._escHtml(content.substring(lastEnd, idx));
       }
+      result += `<span class="segment-label">片段${segNum}</span>`;
       result += `<mark class="trace-used" data-highlight-idx="${h._idx}">${this._escHtml(content.substring(idx, idx + h.text.length))}</mark>`;
       lastEnd = idx + h.text.length;
     });
@@ -4022,10 +4545,27 @@ App.Editor = {
     this._bindRefMarks();
     this._setupEditorPaste();
     this._renderTemplateMenu();
+    this._bindRefSourceModal();
     // Close template menu on outside click
     document.addEventListener('click', (e) => {
       if (!e.target.closest('#templateDropdown')) {
         document.getElementById('templateMenu').classList.add('hidden');
+      }
+    });
+  },
+
+  _bindRefSourceModal() {
+    const closeModal = () => {
+      document.getElementById('modal-ref-source').classList.add('hidden');
+    };
+    document.getElementById('btnCloseRefSource').addEventListener('click', closeModal);
+    document.getElementById('btnCloseRefSource2').addEventListener('click', closeModal);
+    document.getElementById('modal-ref-source').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('modal-ref-source')) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('modal-ref-source').classList.contains('hidden')) {
+        closeModal();
       }
     });
   },
@@ -4071,23 +4611,73 @@ App.Editor = {
       mark.addEventListener('click', (e) => {
         e.stopPropagation();
         const ref = mark.dataset.ref;
-        const file = this._getRefFile(ref);
-        if (file) {
-          const fileObj = { ...file };
-          if (file.usedSegments) {
-            fileObj.highlights = file.usedSegments.map(s => ({ text: s.text }));
-          } else {
-            fileObj.highlights = [];
-          }
-          App.Materials.enterTraceMode(fileObj);
-        }
+        const { file, segment } = this._getRefFileAndSegment(ref);
+        if (!file) return;
+        // Hide tooltip before showing modal
+        document.getElementById('tooltip-reference').classList.add('hidden');
+        this._openRefSourceModal(file, segment);
       });
     });
   },
 
+  _getRefFileAndSegment(ref) {
+    // First try hardcoded mapping (for demo content)
+    const hardMap = { '1': 'file-1', '2': 'file-1', '3': 'file-7' };
+    let file = MOCK.mockFiles.find(f => f.id === hardMap[ref]);
+
+    // If not found, try looking through selectedMaterials (for generated content)
+    if (!file) {
+      const mats = App.State.get('selectedMaterials') || [];
+      const idx = parseInt(ref) - 1;
+      if (idx >= 0 && idx < mats.length && mats[idx].sourceFileId) {
+        file = MOCK.mockFiles.find(f => f.id === mats[idx].sourceFileId);
+      }
+    }
+
+    // Find the specific segment for this ref
+    const segment = file ? (file.usedSegments || []).find(s => s.ref === ref) : null;
+
+    return { file, segment: segment || null };
+  },
+
+  _openRefSourceModal(file, segment) {
+    const overlay = document.getElementById('modal-ref-source');
+    document.getElementById('refSourceTitle').textContent = file.name;
+
+    let bodyHtml;
+    if (segment) {
+      const escapedHtml = this._escapeHtml(file.content);
+      const escapedSeg = this._escapeHtml(segment.text);
+      // Escape regex special chars in the HTML-escaped segment for use as pattern
+      const segPattern = escapedSeg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      // Replace first occurrence with marked version
+      bodyHtml = escapedHtml.replace(segPattern, `<mark class="ref-highlight">${escapedSeg}</mark>`);
+    } else {
+      bodyHtml = this._escapeHtml(file.content);
+    }
+
+    document.getElementById('refSourceBody').innerHTML = bodyHtml;
+
+    overlay.classList.remove('hidden');
+
+    // Auto-scroll to highlighted fragment
+    setTimeout(() => {
+      const mark = document.querySelector('#refSourceBody mark.ref-highlight');
+      if (mark) {
+        mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 100);
+  },
+
+  _escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  },
+
   _getRefFile(ref) {
-    const map = { '1': 'file-1', '2': 'file-1', '3': 'file-7' };
-    return MOCK.mockFiles.find(f => f.id === map[ref]) || null;
+    const { file } = this._getRefFileAndSegment(ref);
+    return file;
   },
 
   _bindSelection() {
@@ -4176,13 +4766,17 @@ App.Editor = {
   },
 
   generate() {
+    if (App.State.get('fullFileLoaded')) return; // 全文加载模式下禁止生成
+
     const prompt = document.getElementById('generationPrompt').value.trim();
     if (!prompt) return;
 
     const btn = document.getElementById('btnGenerate');
     const mats = App.State.get('selectedMaterials');
 
-    if (mats.length === 0) {
+    // In blank mode, allow generation without materials
+    const isBlankMode = !App.State.get('currentTemplate');
+    if (!isBlankMode && mats.length === 0) {
       App.Utils.toast('请先在左栏选择素材');
       return;
     }
@@ -4212,19 +4806,28 @@ App.Editor = {
     }
 
     setTimeout(() => {
-      const i = Math.floor(Math.random() * mats.length);
-      const file = mats[i];
-      const refNum = (App.State.get('selectedMaterials').indexOf(file) + 1);
+      let generatedText;
+      if (mats.length > 0) {
+        const i = Math.floor(Math.random() * mats.length);
+        const file = mats[i];
+        const refNum = (mats.indexOf(file) + 1);
 
-      const batches = App.State.get('recallBatches') || [];
-      const hasWebSearch = batches.some(b => b.isWebMode);
-      const suffix = hasWebSearch ? '<p style="color:var(--color-text-secondary);font-size:var(--font-size-xs);">* 已结合联网搜索结果进行补充</p>' : '';
+        const batches = App.State.get('recallBatches') || [];
+        const hasWebSearch = batches.some(b => b.isWebMode);
+        const suffix = hasWebSearch ? '<p style="color:var(--color-text-secondary);font-size:var(--font-size-xs);">* 已结合联网搜索结果进行补充</p>' : '';
 
-      const generatedText = `
-        <h4>基于素材的生成结果</h4>
-        <p>根据所选素材"${file.name}"的内容分析，${file.content.substring(0, 40)}...。结合项目实际需求，建议采用分阶段实施策略，首先完成基础设施搭建和核心功能开发，随后逐步扩展业务模块和优化用户体验<sup class="ref-mark" contenteditable="false" data-ref="${refNum}">${String.fromCharCode(9311 + refNum)}</sup>。项目整体周期预计12-16个月，其中关键里程碑包括需求确认、架构设计、系统开发、集成测试和上线部署五个阶段。</p>
-        ${suffix}
-      `;
+        generatedText = `
+          <h4>基于素材的生成结果</h4>
+          <p>根据所选素材"${file.name}"的内容分析，${file.content.substring(0, 40)}...。结合项目实际需求，建议采用分阶段实施策略，首先完成基础设施搭建和核心功能开发，随后逐步扩展业务模块和优化用户体验<sup class="ref-mark" contenteditable="false" data-ref="${refNum}">${String.fromCharCode(9311 + refNum)}</sup>。项目整体周期预计12-16个月，其中关键里程碑包括需求确认、架构设计、系统开发、集成测试和上线部署五个阶段。</p>
+          ${suffix}
+        `;
+      } else {
+        // Blank mode: free-form generation without source materials
+        generatedText = `
+          <h4>AI 生成结果</h4>
+          <p>根据你的指令生成内容。这里可以自由撰写各类文案、报告、方案等内容。AI 将根据你的自然语言描述，结合已有知识和数据，为你生成符合格式和风格要求的专业文案。你可以继续在正文区编辑修改，或选中特定段落进行局部改写。</p>
+        `;
+      }
 
       const editor = document.getElementById('editor-area');
       editor.innerHTML += generatedText;
@@ -4471,6 +5074,110 @@ App.AI = {
 };
 
 /* ============================================================
+   App.TemplateSwitcher — Template switching in workspace
+   ============================================================ */
+App.TemplateSwitcher = {
+  init() {
+    const btn = document.getElementById('btnTemplateSwitch');
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this._toggle();
+    });
+
+    // Close on outside click
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#workspaceTemplateSwitcher')) {
+        document.getElementById('templateSwitchMenu').classList.add('hidden');
+      }
+    });
+  },
+
+  _toggle() {
+    const menu = document.getElementById('templateSwitchMenu');
+    if (menu.classList.contains('hidden')) {
+      this._render();
+      menu.classList.remove('hidden');
+    } else {
+      menu.classList.add('hidden');
+    }
+  },
+
+  _render() {
+    const menu = document.getElementById('templateSwitchMenu');
+    const currentTplId = App.State.get('currentTemplateId');
+    const scenes = MOCK.scenes;
+
+    menu.innerHTML = scenes.map(scene => {
+      const tpls = MOCK.templates.filter(t => t.sceneId === scene.id);
+      if (tpls.length === 0) return '';
+      return `
+        <div class="switch-menu-scene">${scene.icon} ${scene.name}</div>
+        ${tpls.map(t => `
+          <button class="switch-menu-item${t.id === currentTplId ? ' active' : ''}" data-tpl-id="${t.id}">
+            <span>${t.name}</span>
+            <span class="switch-tpl-version">V${t.version}</span>
+          </button>
+        `).join('')}
+      `;
+    }).join('');
+
+    // Bind click to switch template
+    menu.querySelectorAll('.switch-menu-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const tplId = item.dataset.tplId;
+        menu.classList.add('hidden');
+        this._applyTemplate(tplId);
+      });
+    });
+  },
+
+  _applyTemplate(tplId) {
+    const tpl = MOCK.templates.find(t => t.id === tplId);
+    if (!tpl) return;
+
+    App.State.set('currentTemplateId', tplId);
+    App.State.set('currentTemplate', tpl);
+    App.State.set('currentSceneId', tpl.sceneId);
+
+    // Update toolbar
+    document.getElementById('workspaceSceneSelect').value = tpl.sceneId;
+    document.getElementById('workspaceTemplateLabel').textContent = `${tpl.name} [V${tpl.version}]`;
+
+    // Reset full file loaded state
+    if (App.State.get('fullFileLoaded')) {
+      App.State.set('fullFileLoaded', null);
+      document.getElementById('generationPrompt').disabled = false;
+      document.getElementById('btnGenerate').disabled = false;
+      document.querySelector('.prompt-bar').classList.remove('disabled');
+    }
+
+    // Reset selected materials
+    App.State.set('selectedMaterials', []);
+    App.State.set('selectedFileIds', new Set());
+    App.Materials.exitTraceMode();
+    App.Materials._renderSelectedMaterials();
+    App.Materials._initBatches();
+
+    // Reset editor
+    document.getElementById('editor-area').innerHTML = '';
+
+    // Load first block
+    App.State.set('activeBlockIndex', 0);
+    App.Router._applyBlockToWorkspace(tpl, 0);
+    App.Editor._renderTemplateMenu();
+
+    App.Utils.toast(`已切换至模板：${tpl.name}`);
+  },
+
+  /** Update label without reloading (called externally when template loads) */
+  updateLabel(tpl) {
+    if (tpl) {
+      document.getElementById('workspaceTemplateLabel').textContent = `${tpl.name} [V${tpl.version}]`;
+    }
+  }
+};
+
+/* ============================================================
    App.Template — Template Management
    ============================================================ */
 App.Template = {
@@ -4615,6 +5322,12 @@ App.Template = {
     document.getElementById('btnCreateTemplate').style.display = 'none';
     document.querySelector('#page-template-mgmt .page-header h2').textContent = '模板管理 / 编辑：' + tpl.name;
 
+    // Update back button to return to template list instead of homepage
+    const backBtn = document.querySelector('#page-template-mgmt .btn-back');
+    backBtn.textContent = '← 返回模板列表';
+    backBtn.setAttribute('data-navigate', '');  // clear navigate attr
+    backBtn.dataset.backAction = 'exit-edit';
+
     this._renderEditor(tpl);
   },
 
@@ -4623,6 +5336,13 @@ App.Template = {
     document.getElementById('templateMgmtList').style.display = '';
     document.getElementById('btnCreateTemplate').style.display = '';
     document.querySelector('#page-template-mgmt .page-header h2').textContent = '模板管理';
+
+    // Restore back button
+    const backBtn = document.querySelector('#page-template-mgmt .btn-back');
+    backBtn.textContent = '← 返回首页';
+    backBtn.setAttribute('data-navigate', 'scene-select');
+    delete backBtn.dataset.backAction;
+
     document.getElementById('templateEditor').classList.remove('active');
     document.getElementById('templateEditor').innerHTML = '';
     this.render();
@@ -4641,7 +5361,7 @@ App.Template = {
       <div class="editor-save-bar">
         <div style="display:flex;align-items:center;gap:var(--space-sm);">
           <input type="text" class="editor-title-input" id="editorTplName" value="${this._esc(tpl.name)}" placeholder="模板名称">
-          <select id="editorTplScene" style="font-size:var(--font-size-sm);">${sceneOptions}</select>
+          <select id="editorTplScene" style="font-size:var(--font-size-sm);" disabled>${sceneOptions}</select>
           <span class="version-badge">V${tpl.version}</span>
         </div>
         <div class="editor-actions">
@@ -4883,7 +5603,7 @@ App.Template = {
       tpl.version++;
       tpl.lastModified = new Date().toISOString().split('T')[0];
       tpl.versionHistory.unshift({ version: tpl.version, date: tpl.lastModified });
-      document.getElementById('workspaceTemplateLabel').textContent = `${tpl.name} [V${tpl.version}]`;
+      App.TemplateSwitcher.updateLabel(tpl);
       dialog.classList.add('hidden');
       App.Utils.toast(`模板已覆盖保存，版本升级至 V${tpl.version}`);
     };
@@ -4898,7 +5618,7 @@ App.Template = {
       MOCK.templates.push(newTpl);
       App.State.set('currentTemplate', newTpl);
       App.State.set('currentTemplateId', newTpl.id);
-      document.getElementById('workspaceTemplateLabel').textContent = `${newTpl.name} [V1]`;
+      App.TemplateSwitcher.updateLabel(newTpl);
       dialog.classList.add('hidden');
       App.Utils.toast('已另存为新模板');
     };
@@ -5035,6 +5755,8 @@ App.Notes = {
 
     document.getElementById('noteCurrentName').textContent = note.name;
     document.getElementById('noteEditor').innerHTML = note.content || '';
+    // Re-bind citation marker events after loading note content
+    setTimeout(() => App.Editor._bindRefMarks(), 50);
   },
 
   // Render left panel note list
@@ -5502,6 +6224,7 @@ App.Notes = {
 document.addEventListener('DOMContentLoaded', () => {
   // Init all modules
   App.Panels.init();
+  App.TemplateSwitcher.init();
   App.Materials.init();
   App.Editor.init();
   App.AI.init();
@@ -5509,10 +6232,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Navigation delegation
   document.body.addEventListener('click', (e) => {
+    // Handle back-action (e.g. return to template list from editor)
+    const backEl = e.target.closest('[data-back-action]');
+    if (backEl) {
+      const action = backEl.dataset.backAction;
+      if (action === 'exit-edit') App.Template.exitEditMode();
+      return;
+    }
+
     const navEl = e.target.closest('[data-navigate]');
     if (navEl) {
       const page = navEl.dataset.navigate;
       App.Router.navigate(page);
+    }
+
+    // Blank creation card — 直接进入空白工作区
+    const blankCard = e.target.closest('.scene-card[data-action="blank-create"]');
+    if (blankCard) {
+      App.Router.navigate('workspace', { blank: true });
+      return;
     }
 
     // Scene card clicks — 进入模板列表页选择具体模板
@@ -5536,12 +6274,27 @@ document.addEventListener('DOMContentLoaded', () => {
   // Workspace scene selector change
   document.getElementById('workspaceSceneSelect').addEventListener('change', (e) => {
     const sceneId = e.target.value;
+
+    // Switch to blank creation mode
+    if (sceneId === 'blank') {
+      App.Router.navigate('workspace', { blank: true, force: true });
+      return;
+    }
+
     App.State.set('currentSceneId', sceneId);
     const sceneTpls = MOCK.templates.filter(t => t.sceneId === sceneId);
     if (sceneTpls.length > 0) {
       App.State.set('currentTemplateId', sceneTpls[0].id);
       App.State.set('currentTemplate', sceneTpls[0]);
-      document.getElementById('workspaceTemplateLabel').textContent = `${sceneTpls[0].name} [V${sceneTpls[0].version}]`;
+      document.getElementById('btnTemplateSwitch').style.display = '';
+      App.TemplateSwitcher.updateLabel(sceneTpls[0]);
+      // Reset full file loaded state
+      if (App.State.get('fullFileLoaded')) {
+        App.State.set('fullFileLoaded', null);
+        document.getElementById('generationPrompt').disabled = false;
+        document.getElementById('btnGenerate').disabled = false;
+        document.querySelector('.prompt-bar').classList.remove('disabled');
+      }
       // Reset trace mode, batches, selected materials
       App.State.set('selectedMaterials', []);
       App.State.set('selectedFileIds', new Set());
@@ -5566,9 +6319,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const mode = tab.dataset.sidebar;
       setSidebarActive(mode);
       if (mode === 'create') {
-        // 直接进入创作工作区，默认加载第一个场景的第一个模板
-        const firstTpl = MOCK.templates[0];
-        App.Router.navigate('workspace', { templateId: firstTpl.id });
+        // Preserve blank mode if user was in it, otherwise restore last template
+        const lastTplId = App.State.get('currentTemplateId');
+        if (!lastTplId) {
+          App.Router.navigate('workspace', { blank: true });
+        } else {
+          const tpl = MOCK.templates.find(t => t.id === lastTplId) || MOCK.templates[0];
+          App.Router.navigate('workspace', { templateId: tpl.id });
+        }
       } else if (mode === 'template-mgmt') {
         App.Router.navigate('template-mgmt');
       } else if (mode === 'history') {
@@ -5597,7 +6355,13 @@ document.addEventListener('DOMContentLoaded', () => {
       <h3>${s.name}</h3>
       <div class="template-count">${s.templateCount}个模板</div>
     </div>
-  `).join('');
+  `).join('') + `
+    <div class="scene-card scene-card-blank" data-action="blank-create">
+      <div class="scene-icon">✨</div>
+      <h3>空白创作</h3>
+      <div class="template-count">自由输入，不受模板约束</div>
+      <div class="blank-hint">从零开始，自然语言驱动</div>
+    </div>`;
 
   // Initialize selected materials display
   App.Materials._renderSelectedMaterials();
